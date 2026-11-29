@@ -1,9 +1,11 @@
 name: Container
 
 # Builds the offline snapshot image (.github/container/Dockerfile) and checks
-# that it prints the score report. On a v* tag a second job pushes the image
-# to ghcr.io/<owner>/phil:<tag> with a signed build provenance attestation.
-# Nothing is published until the operator pushes a release tag.
+# that it prints the score report. On a pushed v* tag a second job pushes the
+# image to ghcr.io/<owner>/phil:<tag> with a signed build provenance
+# attestation. Like release.yml, that job waits for the operator to approve
+# the "release" environment, then runs .github/scripts/release-gate.sh before
+# it builds.
 
 on:
   pull_request:
@@ -35,10 +37,13 @@ jobs:
 
   publish:
     name: Publish the image to ghcr.io with signed provenance
-    if: startsWith(github.ref, 'refs/tags/v')
+    # A tag push only: workflow_dispatch on a tag ref builds and tests the
+    # image but never publishes it.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: release
     permissions:
       contents: read
       packages: write # push the image
@@ -48,7 +53,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The gate checks every commit since the first releasable one, and
+          # needs origin/main.
+          fetch-depth: 0
           persist-credentials: false
+      - name: The tag is a version on main with no agent change to operator-owned paths
+        run: bash .github/scripts/release-gate.sh
       - name: Build
         run: |
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"

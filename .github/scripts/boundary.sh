@@ -10,7 +10,10 @@ set -euo pipefail
 BEFORE="${1:?usage: boundary.sh <before-sha> <after-sha>}"
 AFTER="${2:?usage: boundary.sh <before-sha> <after-sha>}"
 
-PROTECTED='^(core/|config/|\.github/|\.claude/|CYCLE\.md|REAL\.md|loop\.sh|CLAUDE\.md|LICENSE|README\.md|\.gitignore)'
+# .gitattributes at any depth: git archive in release.yml and the checkout
+# that builds the container image both apply it, so it can drop or rewrite
+# files in a published release.
+PROTECTED='^(core/|config/|\.github/|\.claude/|CYCLE\.md|REAL\.md|loop\.sh|CLAUDE\.md|LICENSE|README\.md|\.gitignore)|(^|/)\.gitattributes$'
 # Written by core/touch_replay.py, core/edge_board.py and core/scan.py, and the
 # agent's experiment ledger (graded by core/experiments.py) and idea log; an
 # agent commit may only append to them.

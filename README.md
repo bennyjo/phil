@@ -183,12 +183,14 @@ Phil is a running experiment, not a versioned release. The agent commits to
 current score, run `python3 core/score.py` or read the newest retrospective
 in `journal/retros/`.
 
-A `v*` tag, pushed only by the operator, publishes a frozen snapshot: a
-source archive with signed build provenance on the GitHub release
-(`.github/workflows/release.yml`), and a container image that prints the
-score report from the ledger at that tag
+A `vMAJOR.MINOR.PATCH` tag on a `main` commit publishes a frozen snapshot
+once the operator approves the run: a source archive with signed build
+provenance on the GitHub release (`.github/workflows/release.yml`), and a
+container image that prints the score report from the ledger at that tag
 (`docker run --rm ghcr.io/bennyjo/phil:<tag>`, built by
-`.github/workflows/container.yml`).
+`.github/workflows/container.yml`). Both workflows refuse a tag when an
+agent commit since releases began touches an operator-owned path
+(`.github/scripts/release-gate.sh`).
 
 ## Disclaimer
 
