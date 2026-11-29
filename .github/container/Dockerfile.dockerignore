@@ -1,0 +1,10 @@
+# Build context for .github/container/Dockerfile. Only what the offline
+# reports read gets in: no git history, local scratch or credentials.
+*
+!LICENSE
+!README.md
+!config/
+!core/
+!journal/
+!strategy/
+**/__pycache__

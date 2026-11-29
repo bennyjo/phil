@@ -183,6 +183,13 @@ Phil is a running experiment, not a versioned release. The agent commits to
 current score, run `python3 core/score.py` or read the newest retrospective
 in `journal/retros/`.
 
+A `v*` tag, pushed only by the operator, publishes a frozen snapshot: a
+source archive with signed build provenance on the GitHub release
+(`.github/workflows/release.yml`), and a container image that prints the
+score report from the ledger at that tag
+(`docker run --rm ghcr.io/bennyjo/phil:<tag>`, built by
+`.github/workflows/container.yml`).
+
 ## Disclaimer
 
 This is a research experiment in agent self-improvement. Most trading is

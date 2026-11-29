@@ -1,0 +1,70 @@
+name: Release
+
+# On a v* tag: archive the tagged tree, sign SLSA build provenance for the
+# archive with Sigstore, and create the GitHub release with the archive, its
+# checksum and the provenance attached. Scorecard's Signed-Releases check reads
+# the attached .sigstore.json and .intoto.jsonl files. Nothing runs until the
+# operator pushes a release tag; container.yml publishes the image for the
+# same tag.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Signed source release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the release and upload its assets
+      id-token: write # Sigstore signing certificate for the attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Archive the tagged tree
+        id: archive
+        run: |
+          name="phil-$GITHUB_REF_NAME"
+          mkdir dist
+          git archive --format=tar.gz --prefix="$name/" --output="dist/$name.tar.gz" HEAD
+          (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+          echo "path=dist/$name.tar.gz" >> "$GITHUB_OUTPUT"
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.archive.outputs.path }}
+      - name: Attach the provenance
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.path }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          # The Sigstore bundle as GitHub issued it, and its signed SLSA
+          # provenance envelope alone in in-toto JSON Lines form.
+          cp "$BUNDLE" "$ARCHIVE.sigstore.json"
+          jq -c .dsseEnvelope "$BUNDLE" > "$ARCHIVE.intoto.jsonl"
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive="phil-$GITHUB_REF_NAME.tar.gz"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_REF_NAME"
+          {
+            echo "A frozen snapshot of Phil at \`$GITHUB_REF_NAME\`. \`main\` stays the only supported version."
+            echo
+            echo "Verify the archive's build provenance:"
+            echo
+            echo "    gh attestation verify $archive --repo $GITHUB_REPOSITORY"
+            echo
+            echo "Rebuild the score report from the ledger at this tag, offline:"
+            echo
+            echo "    docker run --rm $image"
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes
