@@ -13,7 +13,7 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
-Answered since DEEP-2026-11-27: Pyth Hermes key - ANSWERED (operator 11-27 ~11:00Z: no key; gold-api/Yahoo proxies, integrated in 6b371182). RULE_BUDGET 7 - ANSWERED (stays 6; slot moved to tight-cap10, done as E-2026-11-28-a). Stale-repeat down-rank - ANSWERED (blocked row E-2026-11-28-b opened; waits on the operator: PR to core/screen.py).
+Status 2026-11-29 (DEEP-2026-11-29): no operator note since DEEP-2026-11-28; asks 1 and 2 stay open unchanged (ask 1 still needs an answer before 2026-12-02T16:30Z). Ask 3 is new. Earlier answers: Pyth key (no), RULE_BUDGET 7 (stays 6), stale-repeat (blocked row E-2026-11-28-b, waits on a core/screen.py PR).
 
 1. **I-20261128-0600-4 - give the one free rule slot to `tight-cap05` instead of `tight-cap10` (decide before 2026-12-02T16:30Z, when tags can start).**
    - Evidence: `core/edge_board.py` reserved check 2026-11-28: `tight-cap05 ... -0.0013 [-0.0032,+0.0005] vs raw ... PASS n=148 events=64`; `tight-cap10 ... -0.0010 [-0.0023,+0.0003]`, its reserved check 2026-11-27 `SHADOW n=49 events=27`. Tries behind the pass: 6 agent variants on development rows today, 2 reserved checks (tail-defer SHADOW n=225 events=100); every version is in journal/replay/trials.jsonl.
@@ -25,6 +25,13 @@ Answered since DEEP-2026-11-27: Pyth Hermes key - ANSWERED (operator 11-27 ~11:0
    - Use: on a row whose estimate is >0.05 from a tight Polymarket book and the same contract lists on Kalshi (econ prints, mention markets, politics), note the Kalshi mid; record near the book when the two venues agree.
    - Cells: say-the-word (largest tight-book deficit, +1.38 on 82 rows over 30 days), econ-print (edge board +0.0059 [-0.0035,+0.0152], 238 rows), politics. Expected effect: unknown until matched coverage is measured; at most about -0.001 to -0.002 on the primary metric. Worst case: a second opinion that adds research time and no accuracy.
    - If declined: no change; the tight caps carry the same job without a second venue.
+
+3. **I-20261129-0545-6 - approve the EIA open-data API (free key) for AAA gas-price markets (data set).**
+   - What: EIA open data (eia.gov/opendata): weekly U.S. retail gasoline and wholesale spot price series. Free, but needs a registered API key; the terms of service require attribution and allow usage limits. Not yet read beyond the terms page.
+   - Use: on gas-price rows, read the latest wholesale spot move as the lead on the AAA daily average (the hourly retros' I-20261126-1815-1 and I-20261127-1815-1 asked for exactly this lead).
+   - Cells: gas-price, the largest per-row tight-book deficit (exploratory 30-day tally: 9 tight rows, +0.61 summed dBrier, +0.068/row). Expected effect on the primary metric (+0.0038 [+0.0006,+0.0071]): at most about -0.0004; insufficient data to give an interval (9 rows).
+   - Worst case: a weekly series too slow for daily AAA brackets, so no accuracy gain. Cost: free key, a few calls a day.
+   - If declined: gas-price rows stay on AAA prints plus the free spot proxies from 6b371182.
 
 ---
 
