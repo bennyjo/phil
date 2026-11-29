@@ -24,6 +24,8 @@ jobs:
           python-version: "3.12"
       - name: Config, caps, ledger and Python sources are sane
         run: python3 core/validate.py
+      - name: Release gate runs no agent-owned code (two-commit repro, offline)
+        run: bash .github/scripts/test_release_gate.sh
       - name: Runner lease excludes two simulated runners (local bare remote)
         run: python3 core/test_lease.py -v
       - name: Real settle fails closed without live positions (stubbed, offline)

@@ -6,12 +6,14 @@ name: Release
 # the attached .sigstore.json and .intoto.jsonl files. container.yml publishes
 # the image for the same tag.
 #
-# Nothing is published until the operator approves the run. The job uses the
+# First the gate job runs .github/scripts/release-gate.sh, which refuses a tag
+# that isn't vMAJOR.MINOR.PATCH, isn't on main, or comes after an agent commit
+# that touches an operator-owned path. It runs in a job of its own with
+# read-only permissions, so the release job, which can write and sign, runs no
+# repository code. Then the release job waits for the operator to approve the
 # "release" environment, whose required reviewer is the operator and whose
 # deployments are limited to v* tags; those are repository settings, not part
-# of this file. Before it builds, the job runs .github/scripts/release-gate.sh,
-# which refuses a tag that isn't vMAJOR.MINOR.PATCH, isn't on main, or comes
-# after an agent commit that touches an operator-owned path.
+# of this file. The gate's limits are in its header.
 
 on:
   push:
@@ -21,8 +23,25 @@ permissions:
   contents: read
 
 jobs:
+  gate:
+    name: Release gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The gate checks every commit since the first releasable one, and
+          # needs origin/main.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag is a version on main with no agent change to operator-owned paths
+        run: bash .github/scripts/release-gate.sh
+
   release:
     name: Signed source release
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: release
@@ -33,12 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The gate checks every commit since the first releasable one, and
-          # needs origin/main.
-          fetch-depth: 0
           persist-credentials: false
-      - name: The tag is a version on main with no agent change to operator-owned paths
-        run: bash .github/scripts/release-gate.sh
       - name: Archive the tagged tree
         id: archive
         run: |
