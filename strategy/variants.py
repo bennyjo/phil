@@ -62,73 +62,104 @@ def _logit(p):
     return math.log(p / (1 - p))
 
 
-def _fit_ab(data):
-    a, b = 1.0, 0.0
-    for _ in range(25):
-        ga = gb = haa = hab = hbb = 0.0
-        for xm, xe, y in data:
-            p = 1 / (1 + math.exp(-(a * xm + b * xe)))
-            w = p * (1 - p)
-            ga += (y - p) * xm
-            gb += (y - p) * xe
-            haa += w * xm * xm
-            hab += w * xm * xe
-            hbb += w * xe * xe
-        haa, hbb = haa + 1e-6, hbb + 1e-6
-        det = haa * hbb - hab * hab
-        da, db = (hbb * ga - hab * gb) / det, (haa * gb - hab * ga) / det
-        a, b = a + da, b + db
-        if abs(da) + abs(db) < 1e-6:
-            break
-    return a, b
-
-
-def fit_stack_spread(history):
-    seg = {True: [], False: []}
-    for h in history:
-        seg[_tight(h)].append((_logit(h["market_prob_at_record"]), _logit(h["est_prob"]),
-                               float(h["won"])))
-    return {k: (_fit_ab(v) if len(v) >= 50 else None) for k, v in seg.items()}
-
-
-def predict_stack_spread(row, state):
-    ab = state.get(_tight(row))
-    if ab is None:
-        return None
-    a, b = ab
-    z = a * _logit(row["market_prob_at_record"]) + b * _logit(row["est_prob"])
+def _sig(z):
     return 1 / (1 + math.exp(-z))
 
 
-def _long(row):
-    end, ts = row.get("end_date") or "", row.get("ts") or ""
+# DEEP-2026-11-29: stack-spread, stack-horizon and tight-soft10 were removed
+# (dropped 11-28 on the development columns; their code is in git history,
+# commit before this one). Simplification idea I-20261129-0545-4.
+
+GAP_BANDS = (0.05, 0.10, 0.20)
+
+
+def _band(gap):
+    for i, b in enumerate(GAP_BANDS):
+        if gap < b:
+            return i
+    return len(GAP_BANDS)
+
+
+def fit_tight_llo(history):
+    # Linear-in-log-odds recalibration of the deviation from the mid
+    # (Turner et al. 2014): on tight books, fit k per |est - mid| band so that
+    # p = sig(logit(mid) + k * (logit(est) - logit(mid))) minimises Brier.
+    # Grid search over k in [0, 1.2]; bands with < 30 rows keep k = 1.
+    seg = {}
+    for h in history:
+        if not _tight(h):
+            continue
+        m, e = h["market_prob_at_record"], h["est_prob"]
+        seg.setdefault(_band(abs(e - m)), []).append((_logit(m), _logit(e) - _logit(m),
+                                                      float(h["won"])))
+    ks = {}
+    for b, data in seg.items():
+        if len(data) < 30:
+            continue
+        best = None
+        for i in range(13):
+            k = i / 10
+            loss = sum((_sig(xm + k * dx) - y) ** 2 for xm, dx, y in data)
+            if best is None or loss < best[0]:
+                best = (loss, k)
+        ks[b] = best[1]
+    return ks
+
+
+def predict_tight_llo(row, ks):
+    if not _tight(row):
+        return None
+    m, e = row["market_prob_at_record"], row["est_prob"]
+    k = ks.get(_band(abs(e - m)))
+    if k is None:
+        return None
+    return _sig(_logit(m) + k * (_logit(e) - _logit(m)))
+
+
+VETO_SKIPS = ("outside-view-veto", "yes-side-suspended", "say-the-word-yes-suspended",
+              "forecast-only")
+
+
+def predict_veto_defer(row, _state):
+    # Failure log (I-20261129-0545-3): on a tight book, a row the cycle itself
+    # vetoed or suspended for betting records the mid.
+    if not _tight(row) or row.get("skip_reason") not in VETO_SKIPS:
+        return None
+    return row["market_prob_at_record"]
+
+
+def _hours_left(row):
+    import datetime as dt
     try:
-        import datetime as dt
-        e = dt.datetime.fromisoformat(end[:19])
-        t = dt.datetime.fromisoformat(ts[:19])
+        e = dt.datetime.fromisoformat((row.get("end_date") or "")[:19])
+        t = dt.datetime.fromisoformat((row.get("ts") or "")[:19])
     except ValueError:
         return None
-    return (e - t).total_seconds() > 86400
+    return (e - t).total_seconds() / 3600
 
 
-def fit_stack_horizon(history):
-    seg = {True: [], False: []}
-    for h in history:
-        k = _long(h)
-        if k is not None:
-            seg[k].append((_logit(h["market_prob_at_record"]), _logit(h["est_prob"]),
-                           float(h["won"])))
-    return {k: (_fit_ab(v) if len(v) >= 50 else None) for k, v in seg.items()}
+def predict_tight_day_cap05(row, _state):
+    # Timing (I-20261129-0545-5): 6-24h before the end on a tight book, clip
+    # to mid +/- 0.05; under 6h and over 24h keep tight-cap10.
+    h = _hours_left(row)
+    if h is not None and 6 <= h < 24:
+        return _clip(row, 0.05)
+    return _clip(row, CAP)
 
 
-def predict_stack_horizon(row, state):
-    k = _long(row)
-    ab = state.get(k) if k is not None else None
-    if ab is None:
+def predict_tight_near_cap05(row, _state):
+    # Horizon (Page and Clemen 2013, I-20261129-0545-2): prices far from
+    # expiry carry a favourite-longshot bias, so leave deviations on rows
+    # >= 72h out unclipped and clip nearer rows to mid +/- 0.05.
+    h = _hours_left(row)
+    if h is not None and h >= 72:
         return None
-    a, b = ab
-    z = a * _logit(row["market_prob_at_record"]) + b * _logit(row["est_prob"])
-    return 1 / (1 + math.exp(-z))
+    return _clip(row, 0.05)
+
+
+def predict_cap10_veto(row, state):
+    v = predict_veto_defer(row, state)
+    return v if v is not None else _clip(row, CAP)
 
 
 def predict_tail_defer(row, _state):
@@ -141,10 +172,10 @@ def predict_tail_defer(row, _state):
 VARIANTS = {
     "tight-cap10": (fit_none, predict_tight_cap10),
     "tight-cap05": (fit_none, predict_tight_cap05),
-    "tail-defer": (fit_none, predict_tail_defer),
 }
-# tight-cap10 had its reserved check 2026-11-27 (SHADOW n=49 events=27, journal/replay/trials.jsonl).
-# Reserved checks 2026-11-28: tight-cap05 PASS n=148 events=64, tail-defer SHADOW n=225 events=100
-# (journal/replay/trials.jsonl). tight-soft10, stack-spread and stack-horizon were dropped on the
-# development columns (no gain over tight-cap10 / built-in stack); their code stays for the record.
+# Reserved checks so far: tight-cap10 SHADOW n=49 events=27 (11-27); tight-cap05 PASS n=148
+# events=64 and tail-defer SHADOW n=225 events=100 (11-28); journal/replay/trials.jsonl.
+# DEEP-2026-11-29: tight-llo, veto-defer, cap10-veto, tight-near-cap05 dropped on the
+# development columns (none beat tight-cap05); tight-day-cap05 ties tight-cap05 and was not
+# reserved. Their code stays for the record; only cap10/cap05 replay from now on.
 RESERVED = []
