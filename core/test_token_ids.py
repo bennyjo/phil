@@ -73,6 +73,15 @@ class TokenIds(unittest.TestCase):
             with self.subTest(position_ids=ids):
                 self.assertIsNone(pmapi.token_ids(gamma(**dict(V2, positionIds=ids))))
 
+    def test_non_string_outcome_names_are_unsupported(self):
+        # market_tokens keys a dict on the names, so a dict or list name used
+        # to raise TypeError there (found by core/fuzz_pmapi.py).
+        for outcomes in ([{"a": 1}, "No"], [["Yes"], "No"], [1, 2], [None, "No"]):
+            with self.subTest(outcomes=outcomes):
+                m = gamma(outcomes=json.dumps(outcomes))
+                self.assertIsNone(pmapi.token_ids(m))
+                self.assertIsNone(pmapi.market_tokens(m))
+
 
 class Tradable(unittest.TestCase):
     RECORDED = json.loads((pathlib.Path(__file__).resolve().parent / "fixtures"
