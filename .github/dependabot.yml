@@ -13,3 +13,17 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+  # The hash-pinned Atheris wheels the CI fuzz job installs.
+  - package-ecosystem: pip
+    directory: /core
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "operator:"
+  # The digest-pinned base image of the release snapshot image.
+  - package-ecosystem: docker
+    directory: /.github/container
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "operator:"

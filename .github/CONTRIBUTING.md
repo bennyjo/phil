@@ -17,7 +17,9 @@ journal, which is the experiment's record.
 are operator-owned and deliberately conservative: the engine's job is to be
 an honest, stable instrument, not a feature surface. Open an issue first and
 expect a high bar. Protected-file commits carry an `operator:` prefix and CI
-enforces that boundary on every push.
+enforces that boundary on every push. An engine change that adds or changes
+behavior adds tests for it to a `core/test_*.py` file and a step that runs
+them in `.github/workflows/ci.yml`.
 
 ## What is welcome
 

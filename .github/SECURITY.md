@@ -12,8 +12,8 @@ Don't include private keys, tokens, or the contents of a Pearl Connect
 
 ## Supported versions
 
-Only `main` is supported. The repository has no releases; the agent commits
-to `main` many times a day.
+Only `main` is supported; the agent commits to it many times a day. A `v*`
+release is a frozen snapshot of `main` and gets no fixes.
 
 ## Scope
 

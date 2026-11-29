@@ -183,6 +183,23 @@ Phil is a running experiment, not a versioned release. The agent commits to
 current score, run `python3 core/score.py` or read the newest retrospective
 in `journal/retros/`.
 
+A `vMAJOR.MINOR.PATCH` tag on a `main` commit publishes a frozen snapshot
+once the operator approves the run: a source archive with signed build
+provenance on the GitHub release (`.github/workflows/release.yml`), and a
+container image that prints the score report from the ledger at that tag
+(`docker run --rm ghcr.io/bennyjo/phil:<tag>`, built by
+`.github/workflows/container.yml`). Both workflows refuse a tag when an
+agent commit since releases began touches an operator-owned path
+(`.github/scripts/release-gate.sh`).
+
+These checks catch mistakes, not an agent that sets out to get past them.
+The agents push to GitHub as the operator's admin account, so GitHub can't
+tell their pushes and tags from the operator's. Until they push as a
+separate account, protection of release tags and operator-owned paths
+relies on in-repo checks that agent commits can change (this gate,
+`loop.sh` and the CI boundary guard), and on the operator reviewing the
+commits since the last release before approving one.
+
 ## Disclaimer
 
 This is a research experiment in agent self-improvement. Most trading is
