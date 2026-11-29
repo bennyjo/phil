@@ -68,6 +68,32 @@ jobs:
           args: check --select E9,F
           src: core strategy
 
+  fuzz:
+    name: Fuzz the Gamma market parser (Atheris, 60 s)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install Atheris from hash-pinned wheels
+        run: python3 -m pip install --require-hashes -r core/requirements-fuzz.txt
+      - name: token_ids, market_tokens and tradable never raise on a fuzzed record
+        run: >-
+          python3 core/fuzz_pmapi.py -max_total_time=60 -timeout=10
+          -rss_limit_mb=2048 -artifact_prefix="$RUNNER_TEMP/"
+      - name: Keep the crashing input
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-crash
+          path: ${{ runner.temp }}/crash-*
+          if-no-files-found: ignore
+          retention-days: 14
+
   boundary:
     name: Agent/operator boundary
     runs-on: ubuntu-latest

@@ -168,7 +168,9 @@ def tradable(market):
 
 def token_ids(market):
     """CLOB token ids of a gamma market record in outcome order, or None when
-    the market is on an unsupported protocol version or its ids are unusable."""
+    the market is on an unsupported protocol version or its ids or outcome
+    names are unusable. Outcome names must be strings: market_tokens keys on
+    them (core/fuzz_pmapi.py found a record with dict names crashing it)."""
     version = market_version(market)
     if version not in SUPPORTED_VERSIONS:
         return None
@@ -180,7 +182,8 @@ def token_ids(market):
     except (ValueError, TypeError):
         return None
     if not (isinstance(ids, list) and isinstance(outcomes, list)
-            and ids and len(ids) == len(outcomes)):
+            and ids and len(ids) == len(outcomes)
+            and all(isinstance(o, str) for o in outcomes)):
         return None
     return ids
 
