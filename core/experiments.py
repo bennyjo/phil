@@ -60,7 +60,8 @@ has rows before the commit (the variant applies to history too), so its
 baseline is always null and the bars are absolute; `propose` prints the same
 window before the commit as pre_commit_value, an in-sample check, not a
 baseline. The commit is a fresh change to strategy/variants.py pushed just
-before the open row: rows recorded after it are the forward test.
+before the open row: rows recorded after it are the forward test, so the
+validator refuses an open row whose window already holds a settled row.
 
 Conditions (keep_if, rollback_if): clauses "<op> <number>" on the
 experiment's metric or "<metric> <op> <number>" on another catalog metric
@@ -1148,11 +1149,25 @@ def _check_experiment_open(root, r, rid, levers, ts, head_ok, recompute, err,
         err(f"{rid}: commit {sha[:12]} touches {len(files)} files, the cap is "
             f"{MAX_FILES_PER_COMMIT}")
     if r["metric"].partition(":")[0] == "variant_forward":
+        if VARIANTS_REL not in files:
+            err(f"{rid}: commit {sha[:12]} does not change {VARIANTS_REL}: a "
+                f"variant_forward experiment is anchored on a fresh change to it")
+        slug = r["metric"].partition(":")[2]
         try:
-            _load_variant(root, sha, r["metric"].partition(":")[2])
+            _load_variant(root, sha, slug)
+            # The forward window starts at the commit, a time the agent picks:
+            # a row in it that settled before the open row was already known.
+            anchor = commit_time(root, sha)
+            known = [u for u in u_variant(Journal(root, ts), slug, anchor, sha)
+                     if u.rec >= anchor and u.at < ts] if recompute else []
         except Exception as e:  # noqa: BLE001 - the agent owns the file
             err(f"{rid}: {e}")
             return False
+        if known:
+            err(f"{rid}: {len(known)} rows of the forward window settled before "
+                f"the open row ({iso(ts)}); commit a fresh change to "
+                f"{VARIANTS_REL} and open right after it")
+            ok = False
     loosened = _risk_loosening(root, sha)
     if loosened:
         err(f"{rid}: commit {sha[:12]} loosens strategy/risk.json "

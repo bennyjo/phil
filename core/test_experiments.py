@@ -649,6 +649,9 @@ class VariantForwardTest(Base):
                         est=0.52, category="u")
         self.r.forecast("empty", COMMIT_AT + H, COMMIT_AT + 2 * H, won=True,
                         spread=0.95, category="p")
+        # Recorded before the commit, settled after it: not a forward row.
+        self.r.forecast("straddle", COMMIT_AT - H, COMMIT_AT + 3 * H, won=True,
+                        category="s")
         g = self.grade(self.row())
         self.assertEqual((g["verdict"], g["n"], g["events"]), ("DOUBLE DOWN", 10, 10))
         self.assertAlmostEqual(g["value"], -0.0575)
@@ -709,6 +712,23 @@ class VariantForwardTest(Base):
         no_file = self.row()
         no_file["commit"] = self.sha
         self.assertError(no_file, "strategy/variants.py does not exist in commit")
+        other = self.r.commit({"strategy/playbook.md": "# playbook\nother\n"},
+                              "strategy: other", COMMIT_AT + 30 * MIN)
+        no_change = self.row()
+        no_change["commit"] = other
+        self.assertError(no_change, "does not change strategy/variants.py")
+
+    def test_stale_commit_is_refused(self):
+        # Ten rows recorded an hour after the commit, all settled by hour 11.
+        # An open row written days later that names the old commit would
+        # grade rows already known: refused.
+        self.rows()
+        late = self.row(ts=COMMIT_AT + 121 * H, asof=COMMIT_AT + 121 * H)
+        self.assertError(late, "10 rows of the forward window settled before "
+                               "the open row")
+        # Opened before any of them settled: accepted.
+        self.r.ledger_rows([self.row(ts=COMMIT_AT + 90 * MIN)])
+        self.assertEqual(E.check_ledger(self.r.root), [])
 
     def test_parse(self):
         with self.assertRaisesRegex(ValueError, "needs an argument"):
