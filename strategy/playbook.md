@@ -14,6 +14,14 @@ the last 7 days. Those sit at the end of the file. Settled narrative
 lives in `strategy/playbook-archive.md`. You do not need to read it
 per cycle.
 
+## What kinds of ideas work (weekly, DEEP-2026-11-30; replaced each Monday)
+
+1. Estimation (13 written, 10 replayed, 1 reserved PASS: tight-cap05): clipping toward a tight mid is the only kind that has passed a test, and it is saturated: cap10 -0.0011, cap05 -0.0014, cap03 -0.0014 vs raw; note-keyword, horizon, category and LLO refinements all tied or lost. Stop writing clip variants.
+2. Info-source (6 written, 0 tried): every one waits on the owner (Kalshi, EIA, Manifold, RBOB, GasBuddy); this is the bottleneck, not idea supply. Ask for at most one new source a round.
+3. Simplification (3 written, 2 kept, 1 dropped): cheap and usually right; the policy dead zone (rule 4) still pays out of sample and stays.
+4. Bet-policy (2 tried, 2 dropped) and timing (4 written, 1 tried): the tight-book loss is first passes far from the book that decay toward it within ~6h (39 of 47), so the next gains are in WHEN Phil records, which needs a forward test, not a replay.
+5. This week's mix: at most one estimation variant a round; at least one timing or research-procedure idea; one untried kind a round (sizing, exits, research-procedure, coverage of new cells).
+
 ## Estimation-rule registry (DEEP-2026-10-23; binding, read every FULL)
 
 Operator #14 (d4551d27, CYCLE.md step 3): an estimation rule is any playbook rule that MOVES a

@@ -19,6 +19,7 @@ DEEP-2026-11-28 candidates (development columns only; see the retro (d)):
                   (favourite-longshot literature, I-20261128-0600-2).
 """
 import math
+import re
 
 TIGHT_SPREAD = 0.06
 CAP = 0.10
@@ -169,6 +170,37 @@ def predict_tail_defer(row, _state):
     return mid if (mid <= 0.15 or mid >= 0.85) else None
 
 
+# DEEP-2026-11-30 candidates (development columns; see the retro (d)).
+STRONG = re.compile(r"(official|transcript|confirmed|announced|settled|filed|released|"
+                    r"press release|live count|final|already (?:happened|occurred|said))", re.I)
+
+
+def predict_tight_cap05_strong(row, _state):
+    # Signal strength (cognitive imprecision: people under-react to strong
+    # signals and over-react to weak ones; I-20261130-0545-1): clip to mid
+    # +/- 0.05 unless the note cites a fact in hand, then mid +/- 0.10.
+    cap = CAP if STRONG.search(row.get("note") or "") else 0.05
+    return _clip(row, cap)
+
+
+def predict_tight_cap03(row, _state):
+    # Own data (I-20261130-0545-6): cap10 -> cap05 gained 0.0003; does a
+    # tighter clip keep paying?
+    return _clip(row, 0.03)
+
+
+LOW_EVENT = ("box-office", "ai-model-release", "ipo", "commodities", "gas-price",
+             "corporate-exit", "product-release")
+
+
+def predict_lowevent_mid(row, _state):
+    # Failure log (I-20261130-0545-7): on tight books in low-event categories
+    # record the mid; elsewhere tight-cap05.
+    if _tight(row) and row.get("category") in LOW_EVENT:
+        return row["market_prob_at_record"]
+    return _clip(row, 0.05)
+
+
 VARIANTS = {
     "tight-cap10": (fit_none, predict_tight_cap10),
     "tight-cap05": (fit_none, predict_tight_cap05),
@@ -178,4 +210,6 @@ VARIANTS = {
 # DEEP-2026-11-29: tight-llo, veto-defer, cap10-veto, tight-near-cap05 dropped on the
 # development columns (none beat tight-cap05); tight-day-cap05 ties tight-cap05 and was not
 # reserved. Their code stays for the record; only cap10/cap05 replay from now on.
+# DEEP-2026-11-30: tight-cap05-strong (-0.0012 vs raw), tight-cap03 (-0.0014, H1 weaker) and
+# lowevent-mid (-0.0013) dropped on the development columns: none beats tight-cap05 (-0.0014).
 RESERVED = []

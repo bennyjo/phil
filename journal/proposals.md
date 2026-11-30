@@ -13,7 +13,7 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
-Status 2026-11-29 (DEEP-2026-11-29): no operator note since DEEP-2026-11-28; asks 1 and 2 stay open unchanged (ask 1 still needs an answer before 2026-12-02T16:30Z). Ask 3 is new. Earlier answers: Pyth key (no), RULE_BUDGET 7 (stays 6), stale-repeat (blocked row E-2026-11-28-b, waits on a core/screen.py PR).
+Status 2026-11-30 (DEEP-2026-11-30): no operator note since DEEP-2026-11-29; asks 1-3 stay open unchanged. Ask 1 still needs an answer before 2026-12-02T16:30Z; today's development columns still rank tight-cap05 ahead (`tight-cap05 ... -0.0014 [-0.0031,+0.0004]` vs `tight-cap10 ... -0.0011 [-0.0023,+0.0002]` vs raw, 2259 rows) and a tighter cap03 adds nothing (-0.0014). Queued behind the three (not an open ask): I-20261130-0545-2, Manifold's public no-key read API as a second venue on AI-release/box-office/product-launch rows. Earlier answers: Pyth key (no), RULE_BUDGET 7 (stays 6), stale-repeat (blocked row E-2026-11-28-b, waits on a core/screen.py PR).
 
 1. **I-20261128-0600-4 - give the one free rule slot to `tight-cap05` instead of `tight-cap10` (decide before 2026-12-02T16:30Z, when tags can start).**
    - Evidence: `core/edge_board.py` reserved check 2026-11-28: `tight-cap05 ... -0.0013 [-0.0032,+0.0005] vs raw ... PASS n=148 events=64`; `tight-cap10 ... -0.0010 [-0.0023,+0.0003]`, its reserved check 2026-11-27 `SHADOW n=49 events=27`. Tries behind the pass: 6 agent variants on development rows today, 2 reserved checks (tail-defer SHADOW n=225 events=100); every version is in journal/replay/trials.jsonl.
