@@ -1,105 +1,86 @@
-# Phil the self-improving trader
+<h3 align="center">
+  <img src=".github/phil.png" alt="Phil, a groundhog peeking over a rising price chart" width="160"><br>
+  Phil, the self-improving trader
+</h3>
 
-[![CI](https://github.com/bennyjo/phil/actions/workflows/ci.yml/badge.svg)](https://github.com/bennyjo/phil/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/bennyjo/phil/badge)](https://scorecard.dev/viewer/?uri=github.com/bennyjo/phil)
+<p align="center">
+  <a href="https://github.com/bennyjo/phil/actions/workflows/ci.yml"><img src="https://github.com/bennyjo/phil/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/bennyjo/phil"><img src="https://api.scorecard.dev/projects/github.com/bennyjo/phil/badge" alt="OpenSSF Scorecard"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-34A853" alt="License"></a>
+</p>
 
-<img src=".github/phil.png" alt="Phil, a groundhog peeking over a rising price chart" width="100" align="left"/>
+A **cycle** is one headless [Claude Code](https://claude.com/claude-code)
+session that follows `CYCLE.md`: settle yesterday's bets, score them, write a
+retrospective and edit the strategy when bets have settled, research, and
+place new bets. **Phil** is
+the agent that runs those cycles on short-term Polymarket markets and rewrites
+its own strategy after every resolved bet.
 
-**Phil is a self-improving trader: an AI agent that trades short-term
-prediction markets and rewrites its own strategy after every resolved
-bet.** Paper trading is the 24/7 learning engine. Real money runs alongside
-it, deliberately small: capped stakes through
-[Pearl Connect](https://github.com/valory-xyz/connect), only in edge classes
-whose settled evidence has earned it.
+Phil trades on two levels, and paper trading is the 24/7 learning engine:
+
+* **Paper trading** starts from a simulated $1,000 bankroll and covers the
+  whole short-term universe: earnings beats, daily sports, pre-match esports,
+  official economic prints, and near-term news. Crypto up-or-down coin-flips
+  are banned. Fills walk the live order book, and resolutions are
+  Polymarket's own.
+* **Real trading** follows the evidence, deliberately small. On the
+  operator's machine, paper bets in edge classes whose settled evidence has
+  earned it get a $1 real twin on Polymarket through
+  [Pearl Connect](https://github.com/valory-xyz/connect).
+
+```mermaid
+flowchart TB
+  W["Watchers (every ~15 min)"] -.->|early cycle| S
+  S[Settle] --> SC[Score]
+  SC -.->|when bets settled| R[Retro] --> E[Edit own strategy] --> RS[Screen and research]
+  SC --> RS
+  RS --> B[Place bets]
+  B -->|next cycle| S
+  D[Daily deep retro] -.->|keep, sharpen, or revert| E
+```
+
+The strategy's git log is the product: every commit is a lesson the agent
+paid for in paper. The honest metric is `brier_delta` in `core/score.py`, not
+just P&L: is the agent's probability a better forecast than the market's own
+price?
 
 The name honors the man who relived the same day until he'd learned enough
 to win it, and the groundhog who makes forecasts.
 
+## Contents
 
-## The experiment
+- [How Phil improves](#how-phil-improves)
+- [Install](#install)
+- [Run cycles](#run-cycles)
+- [Real money](#real-money)
+- [Honest-simulation rules](#honest-simulation-rules)
+- [Repository layout](#repository-layout)
+- [Configuration](#configuration)
+- [Status and releases](#status-and-releases)
+- [Contributing and security](#contributing-and-security)
+- [License](#license)
+- [Disclaimer](#disclaimer)
 
-Claude Code gets a simulated $1,000 bankroll and the short-term Polymarket
-universe: earnings beats, daily sports, pre-match esports, official economic
-prints, near-term news. Crypto up-or-down coin-flips are banned. Every cycle
-it settles yesterday's bets against official resolutions and scores its own
-calibration against the market price it paid. It writes a retrospective when
-bets have settled. A swarm of cheap screening subagents scores ~300 markets
-per full cycle against the live price (`core/screen.py`), and the agent
-spends its research slots on the largest divergences. It **edits its own
-playbook, risk policy, tooling, sensing** (the market-discovery queries and
-the screening prompt) **and pacing** (which hourly ticks deserve a full
-cycle). Then it commits the diff, researches, and bets again.
+## How Phil improves
+
+Every cycle settles bets against official resolutions and scores the agent's
+calibration against the market price it paid. A swarm of cheap screening
+subagents scores ~300 markets per full cycle against the live price
+(`core/screen.py`), and the agent spends its research slots on the largest
+divergences. When bets have settled, it writes a retrospective and **edits
+its own playbook, risk policy, tooling, sensing** (the market-discovery
+queries and the screening prompt) **and pacing** (which hourly ticks deserve
+a full cycle), and commits the diff.
 
 Three layers keep it honest:
 
-- an **hourly cycle agent** that screens, researches, bets, and self-edits,
-  plus lightweight **watchers** (`core/watch.py`) that check every ~15
-  minutes for new listings and price moves on the agent's watchlist and
-  trigger an early cycle when something fires;
-- a **daily deep-retro agent** that audits every strategy edit (keep,
-  sharpen, or revert), grades the day's biggest estimation errors, and
-  adjudicates the cycle agent's proposals;
-- the **human operator**, who owns the protected engine (`core/`, the caps,
-  the cycle procedure). Evidence flows in through
-  `journal/operator-notes.md`. Asks flow out through `journal/proposals.md`
-  for changes only the operator can make.
-
-The strategy's git log is the product: every commit is a lesson the agent
-paid for (in paper). The honest metric is `brier_delta`, not just P&L: is
-the agent's probability a better forecast than the market's own price?
-
-## Two loops: paper learns 24/7, real money follows the evidence
-
-The learning engine is paper. An always-on cloud loop cycles hourly across
-the whole market universe, with watcher ticks every ~15 minutes in between,
-because hundreds of simulated feedback loops cost nothing and answer the
-question that matters: *in which market categories does fast AI research
-actually beat the price?*
-
-Real execution rides on top, deliberately small. When the operator's machine
-is on and Pearl Connect's local signer is healthy (`./loop.sh --real`),
-paper bets in edge classes with positive settled evidence get a **real
-twin** on Polymarket (Polygon). Orders go through `core/real.py`, the only
-code that touches funds, and the sizing is all config: per-bet, per-day and
-open-position caps live in `config/protected.json` (currently $1 per bet),
-with hard ceilings that CI enforces. The Safe holds only what the operator
-chooses to fund; its balance is the final cap no code can exceed. The agent
-never holds keys; every signature goes through Pearl Connect's audited
-local choke point. Real fills feed back into the journal so retros can
-measure what paper can't: actual fill quality versus the simulated
-cross-the-spread model.
-
-[Pearl Connect](https://github.com/valory-xyz/connect) is Pearl's BYOA
-signing service. It lets any agent harness, Claude Code included, act as an
-Olas Pearl agent without ever holding keys. To run it yourself, download
-Pearl at [pearl.you/connect](https://www.pearl.you/connect).
-
-## Honest-simulation rules
-
-- Paper fills walk the live CLOB asks, cheapest first, like a real taker. A book
-  that cannot fill the whole stake refuses the bet.
-- Entry prices are recorded at bet time; resolutions are Polymarket's own.
-- The agent cannot edit the engine (`core/`, `config/protected.json`).
-  `loop.sh` reverts any attempt, and CI independently fails any agent
-  commit that touches protected files. Caps: $10/bet max, 60 open positions,
-  no market resolving under 20 minutes out, no entries outside 2¢ to 95¢.
-
-## Repository layout
-
-The operator owns the engine, and the agent owns its strategy and its
-record. The following table lists who owns each path:
-
-| Path | What it holds | Owner |
+| Layer | Cadence | Role |
 |---|---|---|
-| `core/` | The engine: market scan, screening, ledger and fills, settlement, scoring, real execution (`real.py`), the runner lease, integrity tripwires (`validate.py`), and offline tests (`test_*.py`) | Operator |
-| `config/protected.json` | Bankroll, stake and position caps, banned question patterns, screener tunables, and the real-execution caps | Operator |
-| `CYCLE.md`, `REAL.md` | The procedure the agent follows each cycle, and the addendum for real mode | Operator |
-| `loop.sh` | Runs cycles headlessly with Claude Code and reverts agent edits to operator-owned paths | Operator |
-| `.github/`, `.claude/` | CI, the boundary guard, community files, and subagent definitions | Operator |
-| `strategy/` | Playbook, risk policy, discovery queries, screener prompt, pacing schedule, watchlist, and tools | Agent |
-| `journal/` | Ledger, forecasts, retrospectives, cycle log, operator notes, and proposals | Agent, with ledger rows written only through `core/` and operator notes by the operator |
+| Cycle agent and watchers (`core/watch.py`) | Hourly, with watcher checks every ~15 minutes | The cycle agent screens, researches, bets, and self-edits. The watchers check the agent's watchlist for new listings and price moves, and trigger an early cycle when something fires |
+| Deep-retro agent | Daily | Audits every strategy edit (keep, sharpen, or revert), grades the day's biggest estimation errors, and adjudicates the cycle agent's proposals |
+| Human operator | As needed | Owns the protected engine (`core/`, the caps, the cycle procedure). Evidence flows in through `journal/operator-notes.md`; asks flow out through `journal/proposals.md` for changes only the operator can make |
 
-## Quickstart
+## Install
 
 The engine is Python 3 standard library only, so there is nothing to
 install. CI runs on Python 3.12. These commands work on a fresh clone:
@@ -119,14 +100,21 @@ Polymarket's public gamma and CLOB endpoints.
 
 ## Run cycles
 
-A cycle is a headless [Claude Code](https://claude.com/claude-code) session
-that follows `CYCLE.md`. `loop.sh` runs cycles one after another:
+`loop.sh` runs cycles one after another. Its arguments are
+`[cycles] [sleep_minutes] [--real]`, with defaults of one cycle and 45
+minutes:
 
 ```bash
 ./loop.sh 10 45               # 10 paper cycles, 45 minutes apart
 ./loop.sh 1 45 --real         # one cycle with real twins via Pearl Connect
 python3 core/real.py doctor   # is the real-execution path ready?
 ```
+
+| Option | Behavior |
+|---|---|
+| `./loop.sh N M` | Run `N` paper cycles, `M` minutes apart |
+| `--real` | Append `REAL.md` to the cycle prompt so qualifying paper bets get a real twin; downgrades to paper with a warning if the signer isn't ready |
+| `PEARL_CONNECT_STORE` set | Enable Pearl Connect tools: mech second opinions and, with `--real`, real twins |
 
 Before you run `loop.sh`, know what it does:
 
@@ -159,6 +147,54 @@ In Phil's own deployment, the hourly cycle, the watcher, and the daily deep
 retro run as scheduled cloud routines that the operator configures outside
 this repository. `loop.sh` is the runner that ships with it.
 
+## Real money
+
+Paper answers the question that matters at no cost: *in which market
+categories does fast AI research actually beat the price?* Real execution
+rides on top of it.
+
+When the operator's machine is on and Pearl Connect's local signer is healthy
+(`./loop.sh --real`), paper bets in edge classes with positive settled
+evidence get a **real twin** on Polymarket (Polygon). Orders go through
+`core/real.py`, the only code that touches funds, and the sizing is all
+config: per-bet, per-day and open-position caps live in
+`config/protected.json` (currently $1 per bet), with hard ceilings that CI
+enforces. The Safe holds only what the operator chooses to fund; its balance
+is the final cap no code can exceed. The agent never holds keys; every
+signature goes through Pearl Connect's audited local choke point. Real fills
+feed back into the journal so retros can measure what paper can't: actual
+fill quality versus the simulated cross-the-spread model.
+
+[Pearl Connect](https://github.com/valory-xyz/connect) is Pearl's BYOA
+signing service. It lets any agent harness, Claude Code included, act as an
+Olas Pearl agent without ever holding keys. To run it yourself, download
+Pearl at [pearl.you/connect](https://www.pearl.you/connect).
+
+## Honest-simulation rules
+
+- Paper fills walk the live CLOB asks, cheapest first, like a real taker. A
+  book that cannot fill the whole stake refuses the bet.
+- Entry prices are recorded at bet time; resolutions are Polymarket's own.
+- The agent cannot edit the engine (`core/`, `config/protected.json`).
+  `loop.sh` reverts any attempt, and CI independently fails any agent
+  commit that touches protected files. Caps: $10/bet max, 60 open positions,
+  no market resolving under 20 minutes out, no entries outside 2¢ to 95¢.
+
+## Repository layout
+
+The operator owns the engine, and the agent owns its strategy and its
+record:
+
+| Path | What it holds | Owner |
+|---|---|---|
+| `core/` | The engine: market scan, screening, ledger and fills, settlement, scoring, real execution (`real.py`), the runner lease, integrity tripwires (`validate.py`), and offline tests (`test_*.py`) | Operator |
+| `config/protected.json` | Bankroll, stake and position caps, banned question patterns, screener tunables, and the real-execution caps | Operator |
+| `CYCLE.md`, `REAL.md` | The procedure the agent follows each cycle, and the addendum for real mode | Operator |
+| `loop.sh` | Runs cycles headlessly with Claude Code and reverts agent edits to operator-owned paths | Operator |
+| `.github/`, `.claude/` | CI, the boundary guard, community files, and subagent definitions | Operator |
+| `strategy/` | Playbook, risk policy, discovery queries, screener prompt, pacing schedule, watchlist, and tools | Agent |
+| `journal/` | Ledger, forecasts, retrospectives, cycle log, operator notes, and proposals | Agent, with ledger rows written only through `core/` and operator notes by the operator |
+
 ## Configuration
 
 Caps and engine settings live in `config/protected.json`; the agent's sizing
@@ -176,7 +212,7 @@ variables are optional:
 Keep keys and tokens outside the repository. The journal and strategy are
 public, and every cycle commits them.
 
-## Status
+## Status and releases
 
 Phil is a running experiment, not a versioned release. The agent commits to
 `main` many times a day, and `main` is the only supported version. For the
@@ -200,17 +236,6 @@ relies on in-repo checks that agent commits can change (this gate,
 `loop.sh` and the CI boundary guard), and on the operator reviewing the
 commits since the last release before approving one.
 
-## Disclaimer
-
-This is a research experiment in agent self-improvement. Most trading is
-simulated. A small real-money leg runs through Pearl Connect only when the
-operator deliberately enables it: per-bet and daily stakes are capped in
-`config/protected.json`, and the wallet holds only what the operator funds.
-Nothing here is financial, investment, or betting advice. Past performance,
-paper or real, predicts nothing. Prediction-market trading is restricted or
-unlawful in some jurisdictions. Know your own rules before running any of
-this with real funds.
-
 ## Contributing and security
 
 - [Contributing guide](.github/CONTRIBUTING.md): what is accepted, and the
@@ -221,5 +246,16 @@ this with real funds.
 
 ## License
 
-[Apache-2.0](LICENSE). The journal and strategy files are part of the
-experiment's record and are covered by the same license.
+Phil is licensed under [Apache 2.0](LICENSE). The journal and strategy files
+are part of the experiment's record and are covered by the same license.
+
+## Disclaimer
+
+This is a research experiment in agent self-improvement. Most trading is
+simulated. A small real-money leg runs through Pearl Connect only when the
+operator deliberately enables it: per-bet and daily stakes are capped in
+`config/protected.json`, and the wallet holds only what the operator funds.
+Nothing here is financial, investment, or betting advice. Past performance,
+paper or real, predicts nothing. Prediction-market trading is restricted or
+unlawful in some jurisdictions. Know your own rules before running any of
+this with real funds.
