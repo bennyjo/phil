@@ -229,7 +229,10 @@ Every invocation runs as one of three ticks:
      this month's `journal/screener/YYYY-MM.jsonl` (the screener log is one
      file per month; read it with `screen.log_rows()` or a glob, never one
      file), and prints the top rows plus a stderr summary (collected X/Y,
-     escalated N, day batches Q/CAP).
+     escalated N, day batches Q/CAP, stale_down_ranked S). The top rows are
+     fresh rows first, then stale repeats (a forecast under 48h old and a mid
+     move under 0.03, both set in `strategy/screener-filters.json`); a stale
+     row that still makes the cut carries a `stale_repeat` field.
    Research allocation in step 5 STARTS from collect's top divergences - but
    the screener ranks, it does not gate: watch items, the mechanical-econ
    calendar and the sibling census still claim their research slots under the
@@ -244,7 +247,8 @@ Every invocation runs as one of three ticks:
    exhaustion, and prints its `funnel_cycle` (in the header and on stderr);
    `collect` writes `screened` and `escalated` into it. Core owns the fields
    it measures: `cycle`, `tick_type`, `runner`, `strategy_rev`, `pool_total`,
-   `pool_by_query`, `screened`, `escalated`, `screener_batches`. Add
+   `pool_by_query`, `screened`, `escalated`, `screener_batches`,
+   `stale_down_ranked`. Add
    everything else (`researched`, `placed`, `settled`, `mode`, `mech`,
    `headline_arena`, the `screener` prose) with
    `python3 core/funnel.py merge --cycle <funnel_cycle> --json '{...}'` (or

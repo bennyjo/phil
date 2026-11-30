@@ -61,9 +61,10 @@ Output: prepare prints a JSON header (work_dir, funnel_cycle, batches,
         screened_pool, dropped_by_reason, subagent_prompt_template) on stdout,
         writes the batch files under reports/screener-work/<UTCstamp>/
         (gitignored) and opens the cycle's strategy/funnel.jsonl row.
-        collect prints the top-N rows by divergence as JSON lines on stdout,
-        appends one row per market to journal/screener/YYYY-MM.jsonl, writes
-        screened/escalated into the funnel row, and summarises on stderr.
+        collect prints the top-N rows as JSON lines on stdout (by divergence,
+        fresh rows before stale repeats), appends one row per market to
+        journal/screener/YYYY-MM.jsonl, writes screened/escalated/
+        stale_down_ranked into the funnel row, and summarises on stderr.
 
 Pre-filter (operator, 2026-09-04, from gnhf run 3's journal/screener-rank-
 decision.md): before the strata see anything, `prepare` drops the shapes in
@@ -76,6 +77,25 @@ quarters of the time on exactly these shapes. The filter file is the agent's
 to tune; a broken file degrades to no title filters and says so on stderr.
 Every filter reports its count in the header's dropped_by_reason as
 `filter:<name>`, so the footprint of each rule stays public.
+
+Stale-repeat down-rank (operator, 2026-11-30, experiment E-2026-11-28-b):
+most FULLs since 11-25 noted "top-15 mostly repeats <48h" - the divergence top
+15 kept naming markets the agent had just forecast at an unchanged price, and
+the agent skipped them, so researched rows per FULL fell. `collect` now marks a
+ranked row `stale_repeat` when journal/forecasts.jsonl holds a forecast on that
+market recorded less than `stale_repeat_hours` (48) before the collect, and the
+row's current mid for the forecast's outcome is less than
+`stale_repeat_max_mid_move` (0.03) from the mid recorded with that forecast
+((best_bid_at_record + best_ask_at_record) / 2, else market_prob_at_record).
+The newest such forecast is the reference. Escalation takes fresh rows first,
+then stale ones, each by divergence, cut at top_n: stale repeats are moved
+behind, never dropped. A stale row that still makes the cut prints with its
+`stale_repeat` field (forecast id, age, recorded mid, move). The funnel row's
+core field `stale_down_ranked` counts the stale rows in the divergence-only
+top_n, the slots this rule gave to fresh rows when enough of them exist. The
+screener log keeps every row unchanged, so screener calibration still sees
+them all. Both values live in strategy/screener-filters.json and degrade
+loudly to the defaults; 0 for either turns the down-rank off.
 
 Quota: the day's cost is counted in BATCHES, not dollars, under
 journal/screener-quota/<runner>.json - one file per runner, committed, so
@@ -105,6 +125,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import pathlib
 import re
@@ -122,6 +143,7 @@ PROTECTED = json.loads((ROOT / "config" / "protected.json").read_text())
 PROMPT_FILE = ROOT / "strategy" / "screener-prompt.md"
 STRATA_FILE = ROOT / "strategy" / "screener-strata.json"
 FILTERS_FILE = ROOT / "strategy" / "screener-filters.json"
+FORECASTS_FILE = ROOT / "journal" / "forecasts.jsonl"
 # Screener rows append to one file per UTC month (journal/screener/YYYY-MM.jsonl)
 # so no journal file nears GitHub's 100 MB push limit. The single pre-rotation
 # file journal/screener.jsonl is still read while a cycle that started on older
@@ -167,6 +189,12 @@ def append_log(rows, ts):
 FILTER_DEFAULTS = {"exclude_mids_exactly_half": True, "min_outcomes": 2,
                    "max_outcomes": 2}
 HALF_EPS = 1e-9
+
+# Stale-repeat down-rank defaults (see the docstring); strategy/screener-
+# filters.json overrides them. See stale_repeat_spec.
+STALE_REPEAT_DEFAULTS = {"stale_repeat_hours": 48.0,
+                         "stale_repeat_max_mid_move": 0.03}
+STALE_REPEAT_MAX = {"stale_repeat_hours": None, "stale_repeat_max_mid_move": 1.0}
 
 SCREENER_DEFAULTS = {"batch_size": 20, "top_n": 15, "max_batches_per_day": 180,
                      "max_pool_after_strata": 400}
@@ -397,6 +425,14 @@ def save_quota(own):
     (QUOTA_DIR / f"{runner_id()}.json").write_text(json.dumps(own, indent=2) + "\n")
 
 
+def read_filters_file():
+    """strategy/screener-filters.json as a dict. Raises when it is unusable."""
+    raw = json.loads(FILTERS_FILE.read_text())
+    if not isinstance(raw, dict):
+        raise ValueError(f"top level is {type(raw).__name__}, not an object")
+    return raw
+
+
 def load_filters():
     """Agent-tuned deterministic pre-filters. Never raises; degrades loudly.
 
@@ -406,9 +442,7 @@ def load_filters():
     """
     spec = dict(FILTER_DEFAULTS)
     try:
-        raw = json.loads(FILTERS_FILE.read_text())
-        if not isinstance(raw, dict):
-            raise ValueError(f"top level is {type(raw).__name__}, not an object")
+        raw = read_filters_file()
     except Exception as e:  # noqa: BLE001 - any failure falls back, loudly
         print(f"screen: strategy/screener-filters.json unusable "
               f"({type(e).__name__}: {e}); screening with NO title filters - "
@@ -456,6 +490,127 @@ def load_filters():
                   f"compile ({e}); skipped - the other filters still apply",
                   file=sys.stderr)
     return compiled, spec
+
+
+def stale_repeat_spec():
+    """The stale-repeat window (hours) and mid-move bound. Never raises.
+
+    Same degrade-loudly rule as load_filters: an unusable file or value keeps
+    the built-in default and says so on stderr.
+    """
+    spec = dict(STALE_REPEAT_DEFAULTS)
+    try:
+        raw = read_filters_file()
+    except Exception as e:  # noqa: BLE001 - any failure falls back, loudly
+        print(f"screen: strategy/screener-filters.json unusable "
+              f"({type(e).__name__}: {e}); stale-repeat down-rank uses the "
+              f"built-in {spec['stale_repeat_hours']:g}h and "
+              f"{spec['stale_repeat_max_mid_move']:g}", file=sys.stderr)
+        return spec
+    for key, default in STALE_REPEAT_DEFAULTS.items():
+        got = raw.get(key)
+        if got is None:
+            continue
+        top = STALE_REPEAT_MAX[key]
+        if (isinstance(got, (int, float)) and not isinstance(got, bool)
+                and math.isfinite(got) and got >= 0
+                and (top is None or got <= top)):
+            spec[key] = float(got)
+        else:
+            bound = f"a number in [0, {top:g}]" if top is not None \
+                else "a non-negative number"
+            print(f"screen: screener-filters.json {key} = {got!r} is not "
+                  f"{bound}; keeping {default:g}", file=sys.stderr)
+    return spec
+
+
+def _num(value):
+    """A finite float, or None for anything else (bools included)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    return value if math.isfinite(value) else None
+
+
+def recent_forecasts(now, hours):
+    """market_id -> (age in hours, row) of the newest forecast recorded less
+    than `hours` before now. Never raises: an unreadable forecast file only
+    turns the down-rank off, loudly."""
+    if hours <= 0 or not FORECASTS_FILE.is_file():
+        return {}
+    try:
+        lines = FORECASTS_FILE.read_text().splitlines()
+    except OSError as e:
+        print(f"screen: {FORECASTS_FILE.name} unreadable ({e}); no stale-repeat "
+              f"down-rank this collect", file=sys.stderr)
+        return {}
+    newest = {}
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(row, dict) or row.get("market_id") is None:
+            continue
+        ts = parse_end_date(row.get("ts"))
+        if ts is None:
+            continue
+        age = (now - ts).total_seconds() / 3600
+        if not 0 <= age < hours:
+            continue
+        mid = str(row["market_id"])
+        if mid not in newest or age < newest[mid][0]:
+            newest[mid] = (age, row)
+    return newest
+
+
+def recorded_mid(forecast_row):
+    """The book mid recorded with a forecast, else its market_prob, else None."""
+    bid = _num(forecast_row.get("best_bid_at_record"))
+    ask = _num(forecast_row.get("best_ask_at_record"))
+    if bid is not None and ask is not None:
+        return (bid + ask) / 2
+    return _num(forecast_row.get("market_prob_at_record"))
+
+
+def stale_repeat(row, recent, max_move):
+    """The stale_repeat field for a ranked screener row, or None if fresh.
+
+    `recent` is recent_forecasts' value for the row's market, or None. A row
+    whose outcome mid or recorded mid cannot be read counts as fresh, so a
+    missing price never hides a market.
+    """
+    if recent is None:
+        return None
+    age, fc = recent
+    outcome = str(fc.get("outcome"))
+    mids = row.get("mids") if isinstance(row.get("mids"), dict) else {}
+    now_mid, then_mid = _num(mids.get(outcome)), recorded_mid(fc)
+    if now_mid is None or then_mid is None:
+        return None
+    move = round(abs(now_mid - then_mid), 6)
+    if move >= max_move:
+        return None
+    return {"forecast_id": fc.get("id"), "age_h": round(age, 1),
+            "outcome": outcome, "mid_at_record": round(then_mid, 4),
+            "mid_move": round(move, 4)}
+
+
+def escalation(ranked, recent, max_move, top_n):
+    """Fresh rows first, then stale repeats, each in divergence order, cut at
+    top_n. Returns (escalated, stale_down_ranked); stale rows that make the cut
+    are copies carrying their stale_repeat field, so logged rows stay as
+    logged. stale_down_ranked counts the stale rows in ranked[:top_n]."""
+    fresh, stale, down = [], [], 0
+    for i, row in enumerate(ranked):
+        tag = stale_repeat(row, recent.get(str(row.get("market_id"))), max_move)
+        if tag is None:
+            fresh.append(row)
+            continue
+        stale.append({**row, "stale_repeat": tag})
+        if i < top_n:
+            down += 1
+    return (fresh + stale)[:top_n], down
 
 
 def filters_fired(candidate, mids, compiled, spec):
@@ -925,7 +1080,8 @@ def cmd_collect(args):
         print(f"screen: no batch-NN.json under {args.dir}", file=sys.stderr)
         return 1
 
-    ts = iso(utcnow())
+    now = utcnow()
+    ts = iso(now)
     prompt_rev = blob_rev(PROMPT_FILE)
     rows, n_batches, expected = [], 0, 0
     for bf in batch_files:
@@ -972,7 +1128,10 @@ def cmd_collect(args):
 
     ranked = sorted((r for r in rows if r.get("divergence") is not None),
                     key=lambda r: r["divergence"], reverse=True)
-    escalated = ranked[:cfg["top_n"]]
+    stale_spec = stale_repeat_spec()
+    escalated, n_down = escalation(
+        ranked, recent_forecasts(now, stale_spec["stale_repeat_hours"]),
+        stale_spec["stale_repeat_max_mid_move"], cfg["top_n"])
     for row in escalated:
         print(json.dumps(row))
 
@@ -985,13 +1144,21 @@ def cmd_collect(args):
           f"batches, escalated {len(escalated)}, day batches "
           f"{used}/{cfg['max_batches_per_day']} (by runner {by_runner})",
           file=sys.stderr)
+    n_stale_in = sum(1 for r in escalated if "stale_repeat" in r)
+    print(f"screen: stale_down_ranked {n_down} - stale repeats (forecast under "
+          f"{stale_spec['stale_repeat_hours']:g}h old, mid move under "
+          f"{stale_spec['stale_repeat_max_mid_move']:g}) in the divergence "
+          f"top {cfg['top_n']} moved behind fresh rows; {n_stale_in} still "
+          f"escalated", file=sys.stderr)
     allocation = edge_board_allocation()
     if allocation:
         print(f"screen: edge board {allocation}", file=sys.stderr)
     update_funnel(work_dir, {
         "screened": len(ranked), "escalated": len(escalated),
+        "stale_down_ranked": n_down,
         "screener": f"collected {len(ranked)}/{expected} ({n_err} malformed), "
-                    f"day batches {used}/{cfg['max_batches_per_day']}"})
+                    f"day batches {used}/{cfg['max_batches_per_day']}, "
+                    f"stale_down_ranked: {n_down}"})
     return 0
 
 
@@ -1035,7 +1202,8 @@ def main():
     p.set_defaults(func=cmd_prepare)
 
     c = sub.add_parser("collect", help="read the subagents' out files, log rows "
-                                       "and rank by divergence")
+                                       "and rank by divergence, fresh rows "
+                                       "before stale repeats")
     c.add_argument("--dir", required=True,
                    help="the work dir prepare printed (reports/screener-work/<stamp>)")
     c.add_argument("--model-label", default=DEFAULT_MODEL_LABEL,

@@ -24,6 +24,15 @@
     "  such row per collect run, max 14.",
     "min_outcomes / max_outcomes: 2p(1-p) is a binary formula. Every market screened",
     "  so far is binary; a non-binary one is dropped rather than scored wrong.",
+    "stale_repeat_hours / stale_repeat_max_mid_move: read by core/screen.py collect,",
+    "  not prepare, and they drop nothing. A ranked row is a stale repeat when",
+    "  journal/forecasts.jsonl has a forecast on its market under stale_repeat_hours",
+    "  old and the row's mid for that outcome moved less than stale_repeat_max_mid_move",
+    "  from the forecast's recorded book mid. Escalation takes fresh rows first, then",
+    "  stale ones, and the funnel row's stale_down_ranked counts the stale rows in",
+    "  the divergence top N. Operator-set 2026-11-30 for E-2026-11-28-b (48h, 0.03;",
+    "  about 3.1 of 15 top slots per FULL matched over 11-25..11-27). 0 for either",
+    "  turns the down-rank off; a bad value keeps the default, loudly.",
     "",
     "What is NOT here, and why: 'liquid and well-defined', 'a named official print',",
     "'a stale price', 'thin or exotic', 'a fact I would have to look up' and the four",
@@ -54,6 +63,8 @@
     }
   ],
   "exclude_mids_exactly_half": true,
+  "stale_repeat_hours": 48,
+  "stale_repeat_max_mid_move": 0.03,
   "min_outcomes": 2,
   "max_outcomes": 2
 }
