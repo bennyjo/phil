@@ -49,6 +49,19 @@ rule_verdict means the rule beats raw by 0.01), and the validator accepts
 the null only while the window before the commit is still empty. Every
 other metric needs a numeric baseline.
 
+variant_forward:<slug> grades a transform rule without a tag or a rule-budget
+slot. It applies the variant's predict, from strategy/variants.py VARIANTS as
+committed in the experiment's commit, to every settled non-placeholder
+forecast row (superseded rows count, as in rule_verdict) and pairs the result
+with the recorded estimate on the rows it moves, as core/score.py
+paired_rule_test does. fit sees only rows settled before the commit. Nothing
+in the recorded estimates changes. Its zero means "no effect" and it always
+has rows before the commit (the variant applies to history too), so its
+baseline is always null and the bars are absolute; `propose` prints the same
+window before the commit as pre_commit_value, an in-sample check, not a
+baseline. The commit is a fresh change to strategy/variants.py pushed just
+before the open row: rows recorded after it are the forward test.
+
 Conditions (keep_if, rollback_if): clauses "<op> <number>" on the
 experiment's metric or "<metric> <op> <number>" on another catalog metric
 over the same span, ops >= <= > <, joined with "and" (binds tighter) and
@@ -64,9 +77,9 @@ Verdicts (grade):
   INCONCLUSIVE  window over, neither bar reached
   BLOCKED       a blocked_by_core row; waits on an operator PR
 
-Event floor. The metrics over forecast rows (tight_dbrier, rule_verdict)
-count independent events, keyed (category, end date) as core/score.py
-clusters them, and get no verdict on fewer than EVENT_FLOOR (10): grade
+Event floor. The metrics over forecast rows (tight_dbrier, rule_verdict,
+variant_forward) count independent events, keyed (category, end date) as
+core/score.py clusters them, and get no verdict on fewer than EVENT_FLOOR (10): grade
 reads COLLECTING while the window runs and INCONCLUSIVE at its end. Rows of
 one event share one outcome, so a window of 40 box-office rows on 7 film
 weekends holds 7 observations; a KEEP or ROLL BACK on them would record
@@ -127,10 +140,15 @@ TIGHT_SPREAD = 0.06
 BASELINE_TOLERANCE = 1e-4
 # Paired metrics whose zero means "no effect": the only ones that may open
 # with "baseline": null when the window before the commit has no data.
-NULL_BASELINE_METRICS = ("rule_verdict", "screener_delta", "replay_cw_return")
-# A metric over forecast rows (tight_dbrier, rule_verdict) gets no verdict on
-# fewer independent events than this: the count below which core/score.py
-# shows no interval. Rows of one event share one outcome driver, so 40 rows
+NULL_BASELINE_METRICS = ("rule_verdict", "screener_delta", "replay_cw_return",
+                         "variant_forward")
+# Paired metrics graded against zero even with data before the commit: the
+# window before it is a backtest of the same change, not a baseline.
+ZERO_BASELINE_METRICS = ("variant_forward",)
+VARIANTS_REL = "strategy/variants.py"
+# A metric over forecast rows (tight_dbrier, rule_verdict, variant_forward)
+# gets no verdict on fewer independent events than this: the count below
+# which core/score.py shows no interval. Rows of one event share one outcome driver, so 40 rows
 # on 7 film weekends are 7 observations, not 40.
 EVENT_FLOOR = score.RULE_MIN_CI_EVENTS
 # propose's smallest detectable effect: a two-sided 5% test with 80% power
@@ -423,6 +441,45 @@ def u_replay(j, arg, anchor, commit=None):
     return out
 
 
+def _load_variant(root, commit, slug):
+    """(fit, predict) of VARIANTS[slug] in strategy/variants.py as committed in
+    the experiment's commit. Raises ValueError."""
+    if show_file(root, commit, VARIANTS_REL) is None:
+        raise ValueError(f"{VARIANTS_REL} does not exist in commit {commit[:12]}")
+    pair = getattr(_load_policy(root, commit, VARIANTS_REL), "VARIANTS", {}).get(slug)
+    if not (isinstance(pair, (tuple, list)) and len(pair) == 2 and callable(pair[1])):
+        raise ValueError(f"variant {slug!r} is not a (fit, predict) pair in "
+                         f"{VARIANTS_REL} VARIANTS in commit {commit[:12]}")
+    return pair
+
+
+def u_variant(j, arg, anchor, commit=None):
+    """The rows the variant moves, each paired with its recorded estimate."""
+    fit, predict = _load_variant(j.root, commit, arg)
+    rows = [r for r in j.forecasts()
+            if r["_settled"] and not score.placeholder_book(r)]
+    rows.sort(key=lambda r: (r["ts"], r["id"]))
+
+    def clean(r):
+        return {k: v for k, v in r.items() if not k.startswith("_")}
+
+    state = fit([replay.history_row(clean(r)) for r in rows
+                 if r["_sts"] < anchor and not r["_superseded"]]) if fit else None
+    out = []
+    for r in rows:
+        p = predict(replay.visible(clean(r)), state)
+        if p is None:
+            continue
+        p = float(p)
+        if not 0 <= p <= 1:
+            raise ValueError(f"variant {arg!r} predicted {p} on row {r['id']}")
+        if round(p - r["est_prob"], 6) != 0:
+            out.append(Unit(r["_ts"], r["_sts"],
+                            dict(clean(r), rule_prob=p, raw_prob=r["est_prob"]),
+                            _event(r)))
+    return out
+
+
 def a_replay(units):
     if not units:
         return None, None, None
@@ -501,6 +558,11 @@ CATALOG = {
         "custom", "bet", u_replay, a_replay, "required", 1,
         "replay_cw_return:<policy path>: core/replay.py forward cw_return of "
         "the policy as committed, on rows settled in the window"),
+    "variant_forward": Metric(
+        "custom", "settled row", u_variant, a_rule, "required", 1,
+        "variant_forward:<slug>: paired variant-minus-raw Brier (core/score.py "
+        "paired_rule_test) over the rows recorded in the window that the "
+        "strategy/variants.py variant, as committed, moves; no tag needed"),
     "screener_delta": Metric(
         "custom", "screened market", u_screener, a_screener, "required", 1,
         "screener_delta:<prompt_rev prefix>: core/screen_replay.py Brier "
@@ -511,7 +573,7 @@ CATALOG = {
 }
 # Metrics whose units are forecast rows: they count independent events, and
 # grade gives no verdict on fewer than EVENT_FLOOR of them.
-EVENT_METRICS = (u_tight_dbrier, u_rule)
+EVENT_METRICS = (u_tight_dbrier, u_rule, u_variant)
 
 
 def parse_metric(name):
@@ -610,8 +672,8 @@ def _aggregate(metric, units, span_days):
 
 
 def _units(metric, j, arg, anchor, commit):
-    if metric.units is u_replay:
-        return u_replay(j, arg, anchor, commit)
+    if metric.units in (u_replay, u_variant):
+        return metric.units(j, arg, anchor, commit)
     return metric.units(j, arg, anchor)
 
 
@@ -781,17 +843,24 @@ def propose(root, metric_name, window, commit, asof):
                          f"{', '.join(NULL_BASELINE_METRICS)} may open with "
                          f"a null baseline)")
     se = (_standard_error(m.get("units") or [])
-          if metric.kind == "mean" or metric.units is u_rule else None)
+          if metric.kind == "mean" or metric.units in (u_rule, u_variant)
+          else None)
+    zero = _zero_baseline(metric_name)
+    baseline = None if zero or m["value"] is None else round(m["value"], 4)
     # A null baseline is judged against zero; a numeric one compares the
     # forward window with the baseline window, two samples of about one size.
-    mde = None if se is None else MDE_Z * se * (1 if m["value"] is None
+    mde = None if se is None else MDE_Z * se * (1 if baseline is None
                                                  else math.sqrt(2))
-    return {"commit": sha, "metric": metric_name, "window": window,
-            "baseline": None if m["value"] is None else round(m["value"], 4),
-            "baseline_asof": iso(asof), "baseline_n": m["n"],
-            "baseline_events": m.get("events"),
-            "mde": None if mde is None else round(mde, 4),
-            "unit": metric.unit}
+    out = {"commit": sha, "metric": metric_name, "window": window,
+           "baseline": baseline,
+           "baseline_asof": iso(asof), "baseline_n": m["n"],
+           "baseline_events": m.get("events"),
+           "mde": None if mde is None else round(mde, 4),
+           "unit": metric.unit}
+    if zero:
+        out["pre_commit_value"] = (None if m["value"] is None
+                                   else round(m["value"], 4))
+    return out
 
 
 def power_note(out):
@@ -851,6 +920,10 @@ def _standard_error(units):
 
 def _null_baseline_ok(metric_name):
     return str(metric_name).partition(":")[0] in NULL_BASELINE_METRICS
+
+
+def _zero_baseline(metric_name):
+    return str(metric_name).partition(":")[0] in ZERO_BASELINE_METRICS
 
 
 # ---------------------------------------------------------------- ledger
@@ -1043,6 +1116,10 @@ def _check_experiment_open(root, r, rid, levers, ts, head_ok, recompute, err,
                 f"{', '.join(NULL_BASELINE_METRICS)}; {r['metric']} needs the "
                 f"number propose prints")
             ok = False
+    elif _zero_baseline(r["metric"]):
+        err(f"{rid}: {r['metric']} is graded against zero: baseline must be "
+            f"null, as propose prints it")
+        ok = False
     elif isinstance(baseline, bool) or not isinstance(baseline, (int, float)):
         err(f"{rid}: baseline missing or not a number")
         ok = False
@@ -1070,6 +1147,12 @@ def _check_experiment_open(root, r, rid, levers, ts, head_ok, recompute, err,
     if len(files) > MAX_FILES_PER_COMMIT:
         err(f"{rid}: commit {sha[:12]} touches {len(files)} files, the cap is "
             f"{MAX_FILES_PER_COMMIT}")
+    if r["metric"].partition(":")[0] == "variant_forward":
+        try:
+            _load_variant(root, sha, r["metric"].partition(":")[2])
+        except Exception as e:  # noqa: BLE001 - the agent owns the file
+            err(f"{rid}: {e}")
+            return False
     loosened = _risk_loosening(root, sha)
     if loosened:
         err(f"{rid}: commit {sha[:12]} loosens strategy/risk.json "
@@ -1082,7 +1165,7 @@ def _check_experiment_open(root, r, rid, levers, ts, head_ok, recompute, err,
             err(f"{rid}: baseline could not be recomputed: {e}")
             return False
         if baseline is None:
-            if m["value"] is not None:
+            if m["value"] is not None and not _zero_baseline(r["metric"]):
                 err(f"{rid}: baseline null, but propose computes "
                     f"{round(m['value'], 4)} for the window before the commit; "
                     f"copy it from core/experiments.py propose")
@@ -1236,10 +1319,17 @@ def main(argv=None):
         except ValueError as e:
             sys.exit(f"propose: {e}")
         print(json.dumps(out))
-        what = ("no data before the commit: baseline null, so keep_if and "
-                "rollback_if are absolute" if out["baseline"] is None else
-                f"baseline over {out['baseline_n']} x {out['unit']} before the "
-                f"commit")
+        if "pre_commit_value" in out:
+            what = (f"graded against zero: baseline null, so keep_if and "
+                    f"rollback_if are absolute; the same window before the "
+                    f"commit (in sample) gives {out['pre_commit_value']} over "
+                    f"{out['baseline_n']} x {out['unit']}")
+        elif out["baseline"] is None:
+            what = ("no data before the commit: baseline null, so keep_if and "
+                    "rollback_if are absolute")
+        else:
+            what = (f"baseline over {out['baseline_n']} x {out['unit']} before "
+                    f"the commit")
         print(f"# {what}; copy commit, metric, window, baseline and "
               f"baseline_asof into the open row as printed", file=sys.stderr)
         print(f"# {power_note(out)}", file=sys.stderr)
