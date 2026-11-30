@@ -15,7 +15,7 @@ One row per FULL or TRIGGERED cycle, and who owns which field:
   * Core owns the measured fields in CORE_KEYS: the cycle stamp, tick type,
     runner, strategy_rev, the trigger keys, the scan pool (`pool_total`,
     `pool_by_query`) and the screener counts (`screened`, `escalated`,
-    `screener_batches`).
+    `screener_batches`, `stale_down_ranked`).
   * The agent owns everything else - `researched`, `placed`, `settled`,
     `mode`, `mech`, `headline_arena`, the `screener` prose, notes - and adds
     it with `merge`, which rewrites that one row in place. The agent never
@@ -71,7 +71,7 @@ CORE_OPENERS = frozenset({OPENED_BY, RECORDED_BY})
 CORE_KEYS = frozenset({
     "cycle", "tick_type", "runner", "strategy_rev", "opened_by", "trigger",
     "pool_total", "pool_by_query", "screened", "escalated", "screener_batches",
-    "pool_by_version",
+    "pool_by_version", "stale_down_ranked",
 })
 REOPEN_WINDOW = dt.timedelta(minutes=45)
 # watch.py records a fire a few minutes before the TRIGGERED tick it starts
