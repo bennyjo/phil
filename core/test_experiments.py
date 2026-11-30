@@ -591,6 +591,150 @@ class CheckLedgerTest(Base):
                            "commit": None}], "no commit and no blocked_by_core")
 
 
+VARIANTS_SRC = """\
+CAP = {cap}
+
+
+def clip(row, _state):
+    mid = row["market_prob_at_record"]
+    return min(max(row["est_prob"], mid - CAP), mid + CAP)
+
+
+def fit_count(history):
+    assert all("status" not in h and "won" in h for h in history)
+    return len(history)
+
+
+def seen(row, n):
+    assert "status" not in row and "settled_ts" not in row
+    return n / 10
+
+
+VARIANTS = {{"clip": (None, clip), "seen": (fit_count, seen)}}
+"""
+
+
+class VariantForwardTest(Base):
+    """variant_forward:<slug> grades a strategy/variants.py variant on every
+    settled row it moves, recorded after the commit, without a rule tag."""
+
+    def setUp(self):
+        super().setUp()
+        # Three settled rows before the commit: history for fit, and the
+        # pre-commit check propose prints.
+        for i in range(3):
+            self.r.forecast(f"old{i}", COMMIT_AT - (9 - i) * H,
+                            COMMIT_AT - (8 - i) * H, won=False, category=f"o{i}")
+        self.vsha = self.r.commit({E.VARIANTS_REL: VARIANTS_SRC.format(cap=0.05)},
+                                  "experiment: pin clip", COMMIT_AT + MIN)
+
+    def rows(self, n=10, lost=range(10)):
+        """n untagged rows, one event each, est 0.6 on a 0.5 mid: clip moves
+        each to 0.55 (-0.0575 on a loss, +0.0425 on a win)."""
+        for i in range(n):
+            self.r.forecast(f"v{i}", COMMIT_AT + H, COMMIT_AT + (2 + i) * H,
+                            won=i not in lost, category=f"c{i}")
+
+    def row(self, slug="clip", **kw):
+        kw.setdefault("window", {"n": 10})
+        kw.setdefault("keep_if", "< -0.01")
+        kw.setdefault("rollback_if", "> 0.01")
+        kw.setdefault("lever", [f"{E.VARIANTS_REL}#{slug}"])
+        return open_row("E-1", self.vsha, None, metric=f"variant_forward:{slug}", **kw)
+
+    def test_grades_untagged_rows_after_the_commit(self):
+        self.rows()
+        # Not counted: a row the variant leaves alone, a placeholder book.
+        self.r.forecast("same", COMMIT_AT + H, COMMIT_AT + 2 * H, won=True,
+                        est=0.52, category="u")
+        self.r.forecast("empty", COMMIT_AT + H, COMMIT_AT + 2 * H, won=True,
+                        spread=0.95, category="p")
+        # Recorded before the commit, settled after it: not a forward row.
+        self.r.forecast("straddle", COMMIT_AT - H, COMMIT_AT + 3 * H, won=True,
+                        category="s")
+        g = self.grade(self.row())
+        self.assertEqual((g["verdict"], g["n"], g["events"]), ("DOUBLE DOWN", 10, 10))
+        self.assertAlmostEqual(g["value"], -0.0575)
+        self.assertIn("baseline=null", g["line"])
+        # The same number paired_rule_test gives on the moved rows.
+        moved = [dict(r, raw_prob=0.6, rule_prob=0.55)
+                 for r in self.r.forecasts if r["id"].startswith("v")]
+        self.assertAlmostEqual(g["value"], score.paired_rule_test(moved)["mean_delta"])
+
+    def test_superseded_rows_count(self):
+        self.rows(n=9, lost=range(9))
+        self.r.forecast("rev", COMMIT_AT + H, COMMIT_AT + 20 * H, won=True,
+                        category="r")
+        self.r.forecasts[-1].update(superseded_by="v0",
+                                    superseded_ts=iso(COMMIT_AT + 2 * H))
+        self.r.write("journal/forecasts.jsonl",
+                     "".join(json.dumps(r) + "\n" for r in self.r.forecasts))
+        g = self.grade(self.row())
+        self.assertEqual(g["n"], 10)
+        self.assertAlmostEqual(g["value"], (9 * -0.0575 + 0.0425) / 10)
+
+    def test_variant_is_pinned_to_the_commit(self):
+        self.rows()
+        # A later edit that disables the clip does not change the grade.
+        self.r.commit({E.VARIANTS_REL: VARIANTS_SRC.format(cap=0.5)},
+                      "strategy: widen", COMMIT_AT + 30 * MIN)
+        self.assertAlmostEqual(self.grade(self.row())["value"], -0.0575)
+
+    def test_fit_sees_only_rows_settled_before_the_commit(self):
+        self.rows()
+        # seen predicts len(history) / 10 = 0.3: the three rows before the
+        # commit, not the ten after it.
+        g = self.grade(self.row("seen"))
+        self.assertAlmostEqual(g["value"], (0.3 - 0) ** 2 - (0.6 - 0) ** 2)
+
+    def test_propose_grades_against_zero(self):
+        out = E.propose(self.r.root, "variant_forward:clip", {"n": 20}, self.vsha,
+                        COMMIT_AT + 2 * H)
+        self.assertIsNone(out["baseline"])
+        self.assertAlmostEqual(out["pre_commit_value"], -0.0575)
+        self.assertEqual((out["baseline_n"], out["baseline_events"]), (3, 3))
+        self.assertIn("set keep_if at least that far from 0", E.power_note(out))
+
+    def assertError(self, row, pattern):
+        self.r.ledger_rows([row])
+        errs = E.check_ledger(self.r.root)
+        self.assertTrue(any(pattern in e for e in errs),
+                        f"no error matching {pattern!r} in {errs}")
+
+    def test_ledger_checks(self):
+        # A null baseline stands although the window before the commit has rows.
+        self.r.ledger_rows([self.row()])
+        self.assertEqual(E.check_ledger(self.r.root), [])
+        bad = self.row()
+        bad["baseline"] = -0.0575
+        self.assertError(bad, "is graded against zero: baseline must be null")
+        self.assertError(self.row("nope"), "variant 'nope' is not a (fit, predict) pair")
+        no_file = self.row()
+        no_file["commit"] = self.sha
+        self.assertError(no_file, "strategy/variants.py does not exist in commit")
+        other = self.r.commit({"strategy/playbook.md": "# playbook\nother\n"},
+                              "strategy: other", COMMIT_AT + 30 * MIN)
+        no_change = self.row()
+        no_change["commit"] = other
+        self.assertError(no_change, "does not change strategy/variants.py")
+
+    def test_stale_commit_is_refused(self):
+        # Ten rows recorded an hour after the commit, all settled by hour 11.
+        # An open row written days later that names the old commit would
+        # grade rows already known: refused.
+        self.rows()
+        late = self.row(ts=COMMIT_AT + 121 * H, asof=COMMIT_AT + 121 * H)
+        self.assertError(late, "10 rows of the forward window settled before "
+                               "the open row")
+        # Opened before any of them settled: accepted.
+        self.r.ledger_rows([self.row(ts=COMMIT_AT + 90 * MIN)])
+        self.assertEqual(E.check_ledger(self.r.root), [])
+
+    def test_parse(self):
+        with self.assertRaisesRegex(ValueError, "needs an argument"):
+            E.parse_metric("variant_forward")
+
+
 class ParseTest(unittest.TestCase):
     def test_conditions(self):
         self.assertEqual(E.parse_condition("< 6.0 or min_rows_per_full < 8"),
