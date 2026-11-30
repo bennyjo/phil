@@ -11,7 +11,8 @@
 
 A **cycle** is one headless [Claude Code](https://claude.com/claude-code)
 session that follows `CYCLE.md`: settle yesterday's bets, score them, write a
-retrospective, edit the strategy, research, and place new bets. **Phil** is
+retrospective and edit the strategy when bets have settled, research, and
+place new bets. **Phil** is
 the agent that runs those cycles on short-term Polymarket markets and rewrites
 its own strategy after every resolved bet.
 
@@ -28,11 +29,14 @@ Phil trades on two levels, and paper trading is the 24/7 learning engine:
   [Pearl Connect](https://github.com/valory-xyz/connect).
 
 ```mermaid
-flowchart LR
-  W["Watchers<br>(every ~15 min)"] -.->|early cycle| S
-  S[Settle] --> SC[Score] --> R[Retro] --> E["Edit own<br>strategy"] --> RS["Screen and<br>research"] --> B["Place bets"]
+flowchart TB
+  W["Watchers (every ~15 min)"] -.->|early cycle| S
+  S[Settle] --> SC[Score]
+  SC -.->|when bets settled| R[Retro] --> E[Edit own strategy] --> RS[Screen and research]
+  SC --> RS
+  RS --> B[Place bets]
   B -->|next cycle| S
-  D["Daily deep retro"] -.->|keep, sharpen, or revert| E
+  D[Daily deep retro] -.->|keep, sharpen, or revert| E
 ```
 
 The strategy's git log is the product: every commit is a lesson the agent
@@ -63,19 +67,18 @@ Every cycle settles bets against official resolutions and scores the agent's
 calibration against the market price it paid. A swarm of cheap screening
 subagents scores ~300 markets per full cycle against the live price
 (`core/screen.py`), and the agent spends its research slots on the largest
-divergences. After the retrospective, it **edits its own playbook, risk
-policy, tooling, sensing** (the market-discovery queries and the screening
-prompt) **and pacing** (which hourly ticks deserve a full cycle) and commits
-the diff.
+divergences. When bets have settled, it writes a retrospective and **edits
+its own playbook, risk policy, tooling, sensing** (the market-discovery
+queries and the screening prompt) **and pacing** (which hourly ticks deserve
+a full cycle), and commits the diff.
 
 Three layers keep it honest:
 
 | Layer | Cadence | Role |
 |---|---|---|
-| Cycle agent | Hourly | Screens, researches, bets, and self-edits |
-| Watchers (`core/watch.py`) | Every ~15 minutes | Check the agent's watchlist for new listings and price moves, and trigger an early cycle when something fires |
+| Cycle agent and watchers (`core/watch.py`) | Hourly, with watcher checks every ~15 minutes | The cycle agent screens, researches, bets, and self-edits. The watchers check the agent's watchlist for new listings and price moves, and trigger an early cycle when something fires |
 | Deep-retro agent | Daily | Audits every strategy edit (keep, sharpen, or revert), grades the day's biggest estimation errors, and adjudicates the cycle agent's proposals |
-| Human operator | As needed | Owns the protected engine (`core/`, the caps, the cycle procedure). Evidence flows in through `journal/operator-notes.md`; asks flow out through `journal/proposals.md` |
+| Human operator | As needed | Owns the protected engine (`core/`, the caps, the cycle procedure). Evidence flows in through `journal/operator-notes.md`; asks flow out through `journal/proposals.md` for changes only the operator can make |
 
 ## Install
 
