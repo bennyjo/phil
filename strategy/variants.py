@@ -201,9 +201,71 @@ def predict_lowevent_mid(row, _state):
     return _clip(row, 0.05)
 
 
+# DEEP-2026-12-01 candidates (development columns; see the retro (d)).
+from datetime import datetime
+
+HALF_LIFE_DAYS = 21.0
+
+
+def _ts(row):
+    return datetime.fromisoformat(row["ts"].replace("Z", "+00:00")).timestamp()
+
+
+def fit_stack_recent(history):
+    # Outside (I-20261201-0545-1; Goude and Yao, MELO, arXiv 2605.06541):
+    # the built-in logit pool of mid and estimate, refitted with exponential
+    # forgetting (half-life 21 days) so the weights follow Phil's current skill.
+    if not history:
+        return None
+    t_end = max(_ts(h) for h in history)
+    data = []
+    for h in history:
+        w = 0.5 ** ((t_end - _ts(h)) / (HALF_LIFE_DAYS * 86400))
+        data.append((_logit(h["market_prob_at_record"]), _logit(h["est_prob"]),
+                     float(h["won"]), w))
+    a, b = 1.0, 0.0
+    for _ in range(25):
+        ga = gb = haa = hab = hbb = 0.0
+        for xm, xe, y, w in data:
+            p = 1 / (1 + math.exp(-(a * xm + b * xe)))
+            v = w * p * (1 - p)
+            ga += w * (y - p) * xm
+            gb += w * (y - p) * xe
+            haa += v * xm * xm
+            hab += v * xm * xe
+            hbb += v * xe * xe
+        haa, hbb = haa + 1e-6, hbb + 1e-6
+        det = haa * hbb - hab * hab
+        da, db = (hbb * ga - hab * gb) / det, (haa * gb - hab * ga) / det
+        a, b = a + da, b + db
+        if abs(da) + abs(db) < 1e-6:
+            break
+    return a, b
+
+
+def predict_stack_recent(row, ab):
+    if ab is None:
+        return None
+    z = ab[0] * _logit(row["market_prob_at_record"]) + ab[1] * _logit(row["est_prob"])
+    return 1 / (1 + math.exp(-z))
+
+
+def predict_mid10_cap05(row, _state):
+    # Failure log (I-20261201-0545-3): edge board spread=5-10c is Negative
+    # (+0.0125 [+0.0005,+0.0245], 252 rows, 152 events); clip to mid +/- 0.05
+    # on books up to 0.10 wide instead of 0.06.
+    bid, ask = row.get("best_bid_at_record"), row.get("best_ask_at_record")
+    if bid is None or ask is None or round(ask - bid, 4) > 0.10:
+        return None
+    mid, est = row["market_prob_at_record"], row["est_prob"]
+    return min(max(est, mid - 0.05), mid + 0.05)
+
+
 VARIANTS = {
     "tight-cap10": (fit_none, predict_tight_cap10),
     "tight-cap05": (fit_none, predict_tight_cap05),
+    "stack-recent": (fit_stack_recent, predict_stack_recent),
+    "mid10-cap05": (fit_none, predict_mid10_cap05),
 }
 # Reserved checks so far: tight-cap10 SHADOW n=49 events=27 (11-27); tight-cap05 PASS n=148
 # events=64 and tail-defer SHADOW n=225 events=100 (11-28); journal/replay/trials.jsonl.
