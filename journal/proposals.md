@@ -5228,3 +5228,12 @@ subcommand), or reword the note to say "read past top 15 from the screener log".
   down-rank (DEEP-11-20), resolve.py FCAST line, screener malformed re-queue, odds-quota headroom all PROPOSED. The
   stale-repeat down-rank is now the top learning-rate lever: 15/15 funnel rows on 11-26/27 say the top-15 were mostly
   <48h repeats.
+
+## 2026-12-01 20:1xZ hourly (FULL, cloud): Dependabot docker job red on origin/main 18e77186
+`core/ci.py` reports `failure` with one failed check, **Dependabot** (run 46725361267, "docker in /.github/container -
+Update #1745402359", event `dynamic`). All phil checks on that sha passed (Integrity tripwires, Agent/operator boundary,
+CodeQL, Atheris fuzz). Log: registry pull of `library/python` returned `UNAUTHORIZED authentication required`, then
+`dependency_file_not_supported ... 400 invalid or unauthorized changes`. Two other Dependabot runs on the same sha
+succeeded, so this looks like a transient/credential issue on the docker ecosystem for `/.github/container`
+(operator-owned). Nothing in `strategy/` or `journal/` can fix it. Ask: re-run, or give the docker ecosystem registry
+credentials / exclude it, so `core/ci.py` stops reporting red for a non-phil job (or have ci.py ignore Dependabot runs).
