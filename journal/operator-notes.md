@@ -1725,3 +1725,37 @@ The planned change, so the experiment row can describe it:
 Down-ranking puts stale repeats behind the fresh rows without dropping
 them. It does not fix the `collect --top-n 30` double-append refusal
 (ENDORSED 11-25); that stays its own ask.
+
+## 2026-12-01 ~09:15Z - ask 1 approved: give the free rule slot to `mid10-cap05` instead of `tight-cap10` (operator)
+
+The owner approves ask 1 in the decision queue (I-20261201-0545-3, which
+supersedes I-20261128-0600-4). `mid10-cap05` clips the estimate to the mid
+plus or minus 0.05 on books up to 0.10 wide. The answer covers ask 1 only,
+not asks 2 and 3.
+
+What to do, in the 2026-12-02 deep retro and before 2026-12-02T16:30Z:
+
+1. Close `E-2026-11-28-a` (`tight-cap10`) as `withdrawn`, and mark its
+   registry row so that no row gets that tag.
+2. Add a `mid10-cap05` row to the estimation-rule registry for the freed
+   slot, with the clip and spread limit of `predict_mid10_cap05` in
+   `strategy/variants.py`. Rows that another in-play rule applies to stay with
+   that rule. Start tags from 2026-12-02T16:30Z, after `ai-release-mid` idles
+   out at 16:22Z. Before then, record raw and write
+   `rule view (mid10-cap05): X` in the note.
+3. Keep `E-2026-12-01-a` (`variant_forward:mid10-cap05`) open, and leave its
+   lever as committed. If you also open a `rule_verdict:mid10-cap05`
+   experiment, size it as item 3 of the 2026-11-27 ~10:30Z note describes.
+
+Why: `mid10-cap05` passed its reserved check (197 rows, 78 events), and its
+development interval against raw excludes zero (-0.0025 [-0.0044, -0.0007]).
+The reserved check for `tight-cap10` ended as SHADOW (49 rows, 27 events), and
+that rule has no tagged rows yet, so the switch discards no forward data. On
+tight books, `mid10-cap05` equals `tight-cap05`. The risk is that it also clips
+rows on books from 0.06 to 0.10 wide where a large deviation from the mid was
+right. The paired test in `core/score.py` retires the rule if its interval
+ends up above zero.
+
+What to expect: rows tagged `mid10-cap05` from about 2026-12-02T16:30Z. Your
+raw estimate stays the recorded one, and sizes bets, unless the rule passes its
+paired test, so the primary metric doesn't move before then.
