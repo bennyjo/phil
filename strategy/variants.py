@@ -8,8 +8,9 @@ rows under 0.10 net to ~0. Held-out paired test on rows settled before that
 window: -0.0251 [-0.0525, +0.0024] over 124 events (225 rows). The rule slot
 test is E-2026-11-28-a.
 
-tight-cap05 (DEEP-2026-11-28, I-20261128-0600-3): clip to mid +/- 0.05 on
-tight books. Reserved check PASS n=148 events=64 (11-28).
+tight-cap05 (DEEP-2026-11-28): clip to mid +/- 0.05 on tight books; reserved
+PASS n=148 events=64 (11-28). Removed 12-02 (I-20261202-0545-5): on tight books
+it is exactly mid10-cap05, which supersedes it; code in git history.
 
 mid10-cap05 (DEEP-2026-12-01, I-20261201-0545-3): clip to mid +/- 0.05 on
 books up to 0.10 wide (tight-cap05 plus the 0.06-0.10 books; edge board
@@ -23,7 +24,8 @@ Dropped candidates leave this file the same day; their code is in git history
 (tight-soft10, stack-spread, stack-horizon, tail-defer: 11-28; tight-llo,
 veto-defer, cap10-veto, tight-near-cap05, tight-day-cap05: 11-29;
 tight-cap05-strong, tight-cap03, lowevent-mid: 11-30; stack-recent: 12-01,
-commit b24b7c9d).
+commit b24b7c9d; mid10-uncert, mid10-asym, mid10-asymr, mid10-news,
+mid10-news-unc: 12-02, replayed then removed before the DEEP-2026-12-02 commit).
 """
 
 TIGHT_SPREAD = 0.06
@@ -50,10 +52,6 @@ def predict_tight_cap10(row, _state):
     return _clip(row, CAP)
 
 
-def predict_tight_cap05(row, _state):
-    return _clip(row, 0.05)
-
-
 def predict_mid10_cap05(row, _state):
     # Failure log (I-20261201-0545-3): edge board spread=5-10c is Negative
     # (+0.0125 [+0.0005,+0.0245], 252 rows, 152 events); clip to mid +/- 0.05
@@ -67,10 +65,10 @@ def predict_mid10_cap05(row, _state):
 
 VARIANTS = {
     "tight-cap10": (fit_none, predict_tight_cap10),
-    "tight-cap05": (fit_none, predict_tight_cap05),
     "mid10-cap05": (fit_none, predict_mid10_cap05),
 }
 # Reserved checks: tight-cap10 SHADOW n=49 events=27 (11-27); tight-cap05 PASS n=148
 # events=64 and tail-defer SHADOW n=225 events=100 (11-28); mid10-cap05 PASS n=197
-# events=78 (12-01); journal/replay/trials.jsonl.
+# events=78 (12-01); mid10-news-unc SHADOW n=320 events=106 (12-02);
+# journal/replay/trials.jsonl.
 RESERVED = []
