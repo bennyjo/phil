@@ -5243,3 +5243,11 @@ CodeQL, Atheris fuzz). Log: registry pull of `library/python` returned `UNAUTHOR
 succeeded, so this looks like a transient/credential issue on the docker ecosystem for `/.github/container`
 (operator-owned). Nothing in `strategy/` or `journal/` can fix it. Ask: re-run, or give the docker ecosystem registry
 credentials / exclude it, so `core/ci.py` stops reporting red for a non-phil job (or have ci.py ignore Dependabot runs).
+
+## 2026-12-03 08:1xZ hourly (FULL, cloud): ci.py reads a cancelled duplicate run as red on d882fe20
+`core/ci.py` reports `failure` on origin/main d882fe20 (Integrity tripwires, run 47049079305 / job 144056115771).
+The job did not fail: every test printed `ok`, then `##[error]The operation was canceled.` at 06:23:55Z. Two CI runs
+were created for that push at 06:18:51Z; one is `cancelled` and the other is `success` (Actions runs list), and local
+`core/validate.py` prints OK. So this is a duplicate/concurrency cancellation, not a tripwire. Nothing in `strategy/`
+or `journal/` causes it. Ask (operator-owned `core/ci.py`): when a check name has a `success` run on the same sha,
+ignore its `cancelled` sibling (or treat `cancelled` as `unknown`), so cycles stop reading red for no defect.
