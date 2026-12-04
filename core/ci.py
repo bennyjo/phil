@@ -9,7 +9,14 @@ degrades to {"status": "unknown"}.
 
 Usage:  python3 core/ci.py
 Output: {"sha": "...", "ref": "...", "status": "success|failure|pending|none|unknown",
-         "failed_checks": [{"name": "...", "url": "..."}]}
+         "failed_checks": [{"name": "...", "url": "..."}],
+         "cancelled_checks": [{"name": "...", "url": "..."}]}
+
+A cancelled run is not a verdict on the commit: a duplicate run or a job
+timeout cancels a check before its steps finish. A cancelled run is ignored
+when a run of the same check name passed on the same sha. A check whose
+runs are all cancelled is listed in cancelled_checks and, absent any failed
+check, makes the status "unknown" rather than "failure".
 
 The cycle procedure (CYCLE.md step 0c) defines what the agent must do with
 a "failure" verdict. This script only reports.
@@ -46,6 +53,25 @@ def check_runs(slug, sha):
         return json.load(resp)["check_runs"]
 
 
+PASSED = ("success", "neutral", "skipped")
+
+
+def verdict(runs):
+    """Read completed check runs as (status, failed_checks, cancelled_checks)."""
+    passed = {r["name"] for r in runs if r["conclusion"] in PASSED}
+    failed, cancelled = [], []
+    for r in runs:
+        if r["conclusion"] in PASSED:
+            continue
+        check = {"name": r["name"], "url": r["html_url"]}
+        if r["conclusion"] != "cancelled":
+            failed.append(check)
+        elif r["name"] not in passed:
+            cancelled.append(check)
+    status = "failure" if failed else "unknown" if cancelled else "success"
+    return status, failed, cancelled
+
+
 def main():
     out = {"status": "unknown"}
     try:
@@ -64,16 +90,13 @@ def main():
             if any(r["status"] != "completed" for r in runs):
                 out = {"sha": sha, "ref": ref, "status": "pending"}
                 continue
-            failed = [
-                {"name": r["name"], "url": r["html_url"]}
-                for r in runs
-                if r["conclusion"] not in ("success", "neutral", "skipped")
-            ]
+            status, failed, cancelled = verdict(runs)
             out = {
                 "sha": sha,
                 "ref": ref,
-                "status": "failure" if failed else "success",
+                "status": status,
                 "failed_checks": failed,
+                "cancelled_checks": cancelled,
             }
             break
     except Exception as e:  # never kill the cycle over a status probe
