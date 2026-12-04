@@ -20,7 +20,9 @@ Checks that an unattended cycle cannot have left the repo broken or unsafe:
     holds at most 3 open experiments, and every experiment's commit resolves,
     is an ancestor of HEAD, touches at most 2 files and only under strategy/,
     names no protected lever, does not loosen strategy/risk.json, and its
-    baseline is what core/experiments.py propose computes
+    baseline is what core/experiments.py propose computes; an `operator:`
+    commit may anchor a row whose lever names a protected path that commit
+    changed, and is then exempt from the strategy/-only rule and the 2-file cap
   - strategy/ideas.jsonl (the agent's idea log) and
     journal/replay/trials.jsonl (core/edge_board.py's trial log) parse, and
     each row carries its required fields

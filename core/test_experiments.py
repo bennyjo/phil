@@ -546,6 +546,40 @@ class CheckLedgerTest(Base):
         self.assertError([open_row("E-1", self.sha, 5.0, lever=["CYCLE.md#step-3"])],
                          "is not an agent-owned strategy/ file")
 
+    def test_operator_commit_anchors_the_lever_it_shipped(self):
+        # E-2026-12-02-a: the operator shipped a blocked core lever in one
+        # commit with its test, CI and docs; the row grades it from there.
+        shipped = {"core/screen.py": "x = 1\n", "core/test_screen.py": "",
+                   "CYCLE.md": "step\n", "strategy/filters.json": "{}"}
+        op = self.r.commit(shipped, "operator: down-rank stale repeats (#46)",
+                           COMMIT_AT)
+        lever = ["core/screen.py#collect", "strategy/filters.json"]
+        self.assertEqual(self.errors([open_row("E-1", op, 5.0, lever=lever)]), [])
+        # The anchor covers only protected paths the commit changed.
+        self.assertError([open_row("E-1", op, 5.0,
+                                   lever=lever + ["core/funnel.py"])],
+                         "lever 'core/funnel.py' is not an agent-owned")
+        # A non-operator commit with the same files keeps every guard.
+        agent = self.r.commit({"core/screen.py": "x = 2\n",
+                               "core/test_screen.py": "#\n", "CYCLE.md": "s2\n"},
+                              "cycle: down-rank", COMMIT_AT + H)
+        for pattern in ("lever 'core/screen.py#collect' is not an agent-owned",
+                        "changes only strategy/ files", "touches 3 files"):
+            self.assertError([open_row("E-1", agent, 5.0, lever=lever)], pattern)
+        # An operator commit that changed no protected lever path anchors
+        # nothing: its row is held to the ordinary rules.
+        other = self.r.commit({"core/placeholder.py": "y = 1\n",
+                               "strategy/a.md": "a", "strategy/b.md": "b"},
+                              "operator: unrelated", COMMIT_AT + 2 * H)
+        for pattern in ("is not an agent-owned", "touches ['core/placeholder.py']",
+                        "touches 3 files"):
+            self.assertError([open_row("E-1", other, 5.0, lever=lever)], pattern)
+        # An operator anchor still never touches the ledger itself.
+        led = self.r.commit({"core/screen.py": "x = 3\n", E.LEDGER_REL: "\n"},
+                            "operator: screen and ledger", COMMIT_AT + 3 * H)
+        self.assertError([open_row("E-1", led, 5.0, lever=lever)],
+                         "never the ledger itself")
+
     def test_lever_held_by_an_open_experiment(self):
         self.assertError([open_row("E-1", self.sha, 5.0),
                           open_row("E-2", self.sha, 5.0)],
