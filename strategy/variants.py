@@ -31,11 +31,11 @@ mid10-news-unc: 12-02, replayed then removed before the DEEP-2026-12-02 commit;
 mid10-hz, mid10-sport6h, mid10-stwhalf, mid10-thinraw, mid10-6to24c02,
 mid10-6to72, mid10-0to24: 12-03, same).
 
-mid10-6to24 (DEEP-2026-12-03, I-20261203-0600-4): mid10-cap05, but books up to
-0.10 wide recorded 6-24h before the end go to the mid (edge board hours=6-24h
-is the worst hours cell, +0.0041 [-0.0017,+0.0100]). Development vs raw
--0.0027 [-0.0048,-0.0007] vs mid10-cap05 -0.0021; H1 -0.0026 (no gain), H2
--0.0045. Held for a reserved check when the weekly budget frees (5/5 on 12-03).
+mid10-6to24 (DEEP-2026-12-03, I-20261203-0600-4): books up to 0.10 wide
+recorded 6-24h before the end to the mid, else mid10-cap05. Development vs raw
+-0.0027 [-0.0048,-0.0007]; reserved check SHADOW n=394 events=130 (12-04), so
+it was removed the same day; code in git history. Dev-only and removed 12-04:
+mid10-catint, mid10-newssq, mid10-turn, mid10-catbar.
 """
 
 def fit_none(history):
@@ -53,30 +53,12 @@ def predict_mid10_cap05(row, _state):
     return min(max(est, mid - 0.05), mid + 0.05)
 
 
-def _hours_to_end(row):
-    from datetime import datetime
-    try:
-        parse = lambda t: datetime.fromisoformat(t.replace("Z", "+00:00"))
-        return (parse(row["end_date"]) - parse(row["ts"])).total_seconds() / 3600
-    except (KeyError, TypeError, ValueError, AttributeError):
-        return None
-
-
-def predict_mid10_6to24(row, _state):
-    hours = _hours_to_end(row)
-    bid, ask = row.get("best_bid_at_record"), row.get("best_ask_at_record")
-    if (hours is not None and 6 <= hours < 24 and bid is not None and ask is not None
-            and round(ask - bid, 4) <= 0.10):
-        return row["market_prob_at_record"]
-    return predict_mid10_cap05(row, _state)
-
-
 VARIANTS = {
     "mid10-cap05": (fit_none, predict_mid10_cap05),
-    "mid10-6to24": (fit_none, predict_mid10_6to24),
 }
 # Reserved checks: tight-cap10 SHADOW n=49 events=27 (11-27); tight-cap05 PASS n=148
 # events=64 and tail-defer SHADOW n=225 events=100 (11-28); mid10-cap05 PASS n=197
 # events=78 (12-01); mid10-news-unc SHADOW n=320 events=106 (12-02);
+# mid10-6to24 SHADOW n=394 events=130 (12-04);
 # journal/replay/trials.jsonl.
 RESERVED = []
