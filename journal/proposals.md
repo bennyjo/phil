@@ -13,6 +13,8 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2026-12-05 (DEEP-2026-12-05): no operator note since 11-27; the three asks below stand unchanged and unanswered (ask 1 since 12-02, ask 2 since 11-28, ask 3 since 12-03). No new ask: today's nine ideas were method transforms replayed on Phil's own rows (six dropped, one held for next week's reserved check) or agent-remit playbook edits; no new data set was worth displacing a queued one.
+
 Status 2026-12-04 (DEEP-2026-12-04): no operator note since 11-27; the three asks below stand unchanged and unanswered. No new ask today: the one change that needed a decision (a live 0.20-0.45 bet-price dead zone) is a tightening and was made by the agent; E-2026-12-04-a (replay policy betting on the clipped belief) is a shadow loosening whose KEEP, if it comes (~2027-01-03), becomes an ask then.
 
 Status 2026-12-03 (DEEP-2026-12-03): no operator note since 11-27. Old ask 1 (I-20261201-0545-3, mid10-cap05 for the free rule slot) lapsed unanswered at 12-02T16:30Z: tight-cap10 now tags as committed (E-2026-11-28-a, 3 open rows) and mid10-cap05 is graded forward as E-2026-12-01-a (12 rows on 6 events, -0.0250 so far; insufficient data). A later KEEP there renews that ask with forward evidence. The queued E-2026-12-02-a takes slot 1. A new data-set ask (presidential transcripts) takes slot 3; the EIA ask moves below the queue, held, because it serves 9 rows against say-the-word's 518.
