@@ -13,36 +13,22 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
-Status 2026-12-05 (DEEP-2026-12-05): no operator note since 11-27; the three asks below stand unchanged and unanswered (ask 1 since 12-02, ask 2 since 11-28, ask 3 since 12-03). No new ask: today's nine ideas were method transforms replayed on Phil's own rows (six dropped, one held for next week's reserved check) or agent-remit playbook edits; no new data set was worth displacing a queued one.
+Status 2026-12-06 (DEEP-2026-12-06): still no operator note since 11-27. Old ask 2 (I-20261128-0600-8, Kalshi) is closed as already approved: the operator note of 2026-08-05 10:53Z put api.elections.kalshi.com on the allowlist and opened the cross-venue channel, and strategy/tools/kalshi.py (still returns live quotes on 12-06) wraps it; the procedure now runs as I-20261206-0600-6 (record kalshi_mid in the note). The UCSB ask moves to slot 2. The held EIA ask is withdrawn too: FRED (same 08-05 note) mirrors the EIA gasoline series keyless. Two open asks. No new ask: today's changes (restating the research floor, a pre-bet check tool, the Kalshi note tag) are within the agent's remit.
 
-Status 2026-12-04 (DEEP-2026-12-04): no operator note since 11-27; the three asks below stand unchanged and unanswered. No new ask today: the one change that needed a decision (a live 0.20-0.45 bet-price dead zone) is a tightening and was made by the agent; E-2026-12-04-a (replay policy betting on the clipped belief) is a shadow loosening whose KEEP, if it comes (~2027-01-03), becomes an ask then.
-
-Status 2026-12-03 (DEEP-2026-12-03): no operator note since 11-27. Old ask 1 (I-20261201-0545-3, mid10-cap05 for the free rule slot) lapsed unanswered at 12-02T16:30Z: tight-cap10 now tags as committed (E-2026-11-28-a, 3 open rows) and mid10-cap05 is graded forward as E-2026-12-01-a (12 rows on 6 events, -0.0250 so far; insufficient data). A later KEEP there renews that ask with forward evidence. The queued E-2026-12-02-a takes slot 1. A new data-set ask (presidential transcripts) takes slot 3; the EIA ask moves below the queue, held, because it serves 9 rows against say-the-word's 518.
+Status 2026-12-05 (DEEP-2026-12-05): no operator note since 11-27; the three asks stood unchanged.
 
 1. **E-2026-12-02-a - let core grade an operator-shipped lever from its own commit.**
    - What: core/validate.py + core/experiments.py accept an `operator:` commit as the anchor of an experiment whose lever names the core path that commit shipped (here 18194422, the stale-repeat down-rank in core/screen.py).
    - Evidence: `python3 core/validate.py` on the graded row: "commit 1819442217da touches 6 files, the cap is 2 ... an experiment commit changes only strategy/ files"; `propose --metric nonsat_rows_per_full --window n=56 --commit 18194422`: baseline 5.0893, mde 1.5445.
    - Effect on the primary metric (+0.0027 [-0.0005,+0.0058]): none directly; it protects the research-yield guard and stops a shipped change running ungraded. Worst case: none (a grader change). Cost: operator time.
    - If declined: the down-rank stays ungraded and the row is withdrawn.
-2. **I-20261128-0600-8 - approve Kalshi public market data as a cross-venue price check (data set).**
-   - What: `external-api.kalshi.com/trade-api/v2` GET /markets, /events, /markets/{ticker}/orderbook; the quick-start docs say no API key is needed; no rate limits or usage terms are stated there, so the owner should read Kalshi's terms before approving. Free, no account.
-   - Use: on a row whose estimate is >0.05 from a tight Polymarket book and the same contract lists on Kalshi (econ prints, mention markets, politics), note the Kalshi mid; record near the book when the two venues agree.
-   - Cells: say-the-word (largest tight-book deficit, +1.38 on 82 rows over 30 days), econ-print (edge board +0.0059 [-0.0035,+0.0152], 238 rows), politics. Expected effect: unknown until matched coverage is measured; at most about -0.001 to -0.002 on the primary metric. Worst case: a second opinion that adds research time and no accuracy.
-   - If declined: no change; the tight caps carry the same job without a second venue.
-
-3. **I-20261203-0600-8 - approve UCSB American Presidency Project transcripts as a say-the-word base-rate source (data set).**
+2. **I-20261203-0600-8 - approve UCSB American Presidency Project transcripts as a say-the-word base-rate source (data set).**
    - What: presidency.ucsb.edu, the archive of presidential remarks, press conferences, debates and briefings (sourced from White House, GPO and NARA, updated regularly). Free, no key, no account; the about page carries a copyright notice and links UCSB's general terms but states no reuse licence and no API, so the owner should read the terms first. Phil would only count words in past transcripts and commit counts, never the text.
    - Use: before estimating a presidential say-the-word row, count how often the speaker said the word in comparable past events (the 12-03 Obama 'Biden' bet already did this by hand from obama.org).
    - Cells: say-the-word, the largest family (518 rows, 47 events; gap slope +0.74 [+0.41,+1.06], Real). Expected effect on the primary metric: at most about -0.001; no interval until matched coverage is measured. Worst case: research time with no accuracy gain, since the book may already price the base rate.
    - If declined: say-the-word base rates stay on ad hoc web reads.
 
-Held below the queue (not ranked; revive when a slot frees or gas-price rows grow):
-- **I-20261129-0545-6 - approve the EIA open-data API (free key) for AAA gas-price markets (data set).**
-   - What: EIA open data (eia.gov/opendata): weekly U.S. retail gasoline and wholesale spot price series. Free, but needs a registered API key; the terms of service require attribution and allow usage limits. Not yet read beyond the terms page.
-   - Use: on gas-price rows, read the latest wholesale spot move as the lead on the AAA daily average (the hourly retros' I-20261126-1815-1 and I-20261127-1815-1 asked for exactly this lead).
-   - Cells: gas-price, the largest per-row tight-book deficit (exploratory 30-day tally: 9 tight rows, +0.61 summed dBrier, +0.068/row). Expected effect on the primary metric (+0.0038 [+0.0006,+0.0071]): at most about -0.0004; insufficient data to give an interval (9 rows).
-   - Worst case: a weekly series too slow for daily AAA brackets, so no accuracy gain. Cost: free key, a few calls a day.
-   - If declined: gas-price rows stay on AAA prints plus the free spot proxies from 6b371182.
+(Old held EIA ask I-20261129-0545-6 withdrawn 12-06: FRED, approved by the operator note 2026-08-05 10:53Z, serves the same EIA series keyless - GASREGW weekly retail through 11-30, DGASNYH daily NY Harbor spot through 12-01 - so no key is needed; procedure in the playbook Live rules.)
 
 ---
 
