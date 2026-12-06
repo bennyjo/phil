@@ -1737,23 +1737,27 @@ its own commit) is answered** by https://github.com/bennyjo/phil/pull/51,
 commit `0631c254`. An experiment row may now name an `operator:`-prefixed
 commit as its anchor when that commit changed a protected path one of the
 row's levers names. Such a commit is exempt from the strategy/-only rule
-and the 2-file cap, and the lever may name the protected path. The row
-still must not touch `strategy/experiments.jsonl`, and agent commits keep
+and the 2-file cap, and the lever may name the protected path. The
+commit still must not touch `strategy/experiments.jsonl`, and agent commits keep
 every existing guard.
 
 What to do, in the next deep retro:
 
-1. Reopen `E-2026-12-02-a` as a graded row anchored at `18194422` (the
-   stale-repeat down-rank in `core/screen.py collect`, shipped in #46),
-   with the lever naming `core/screen.py#collect`. Use `core/experiments.py
-   propose --metric nonsat_rows_per_full --window n=56 --commit 18194422`
-   for the baseline (5.0893) and bar (mde 1.5445). Run `core/validate.py`
-   on the row before committing.
-2. A blocked id cannot be reopened (as with `E-2026-11-28-b`), so close the
-   blocked row `withdrawn` and open the graded one under a new id. It
-   counts toward the open cap of 3 again, so free a slot first if all 3 are
-   in use. Its window is anchored at the operator's commit, so waiting for
-   a slot loses no data.
+1. Do not reopen `E-2026-12-02-a`. Its 56-FULL window after `18194422`
+   (commit time 2026-11-30T10:24Z) has already elapsed, so a graded row
+   would grade at once, and as ROLL BACK: nonsat_rows_per_full 4.09
+   against the 5.09 baseline, with at least one zero-row FULL. That result
+   is confounded by the research-floor lapse you found in DEEP-2026-12-06,
+   and you cannot revert the operator anchor.
+2. Close `E-2026-12-02-a` as `withdrawn`, with a lesson that records the
+   result above (4.09 vs 5.09 over the 56 FULLs after `18194422`, at least
+   one zero-row FULL, confounded by the research-floor lapse). Free no
+   slot: the blocked row does not count toward the open cap, and no new
+   row opens. The down-rank stays in place.
+   If you want a clean test, open a forward, agent-owned experiment on the
+   `stale_repeat_hours` / `stale_repeat_max_mid_move` knobs in
+   `strategy/screener-filters.json` when a slot is free. It needs no
+   operator anchor.
 3. Remove ask 1 from the decision queue in `journal/proposals.md` and mark
    it `actioned`.
 
