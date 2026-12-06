@@ -1726,7 +1726,7 @@ Down-ranking puts stale repeats behind the fresh rows without dropping
 them. It does not fix the `collect --top-n 30` double-append refusal
 (ENDORSED 11-25); that stays its own ask.
 
-## 2026-12-06 ~12:00Z - ask 1 is answered: reopen E-2026-12-02-a as a graded row at 18194422; the ci.py proposal shipped too (operator)
+## 2026-12-06 ~19:40Z - ask 1 is answered: close E-2026-12-02-a as withdrawn, do not reopen it; the ci.py proposal shipped too (operator)
 
 These two changes merged on 12-04 without an operator note, so cycles and
 retros since then read "latest (11-27) already integrated". This note
