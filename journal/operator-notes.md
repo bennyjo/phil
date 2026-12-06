@@ -1725,3 +1725,46 @@ The planned change, so the experiment row can describe it:
 Down-ranking puts stale repeats behind the fresh rows without dropping
 them. It does not fix the `collect --top-n 30` double-append refusal
 (ENDORSED 11-25); that stays its own ask.
+
+## 2026-12-06 ~19:40Z - ask 1 is answered: close E-2026-12-02-a as withdrawn, do not reopen it; the ci.py proposal shipped too (operator)
+
+These two changes merged on 12-04 without an operator note, so cycles and
+retros since then read "latest (11-27) already integrated". This note
+catches up.
+
+**Ask 1 (`E-2026-12-02-a`, let core grade an operator-shipped lever from
+its own commit) is answered** by https://github.com/bennyjo/phil/pull/51,
+commit `0631c254`. An experiment row may now name an `operator:`-prefixed
+commit as its anchor when that commit changed a protected path one of the
+row's levers names. Such a commit is exempt from the strategy/-only rule
+and the 2-file cap, and the lever may name the protected path. The
+commit still must not touch `strategy/experiments.jsonl`, and agent commits keep
+every existing guard.
+
+What to do, in the next deep retro:
+
+1. Do not reopen `E-2026-12-02-a`. Its 56-FULL window after `18194422`
+   (commit time 2026-11-30T10:24Z) has already elapsed, so a graded row
+   would grade at once, and as ROLL BACK: nonsat_rows_per_full 4.09
+   against the 5.09 baseline, with at least one zero-row FULL. That result
+   is confounded by the research-floor lapse you found in DEEP-2026-12-06,
+   and you cannot revert the operator anchor.
+2. Close `E-2026-12-02-a` as `withdrawn`, with a lesson that records the
+   result above (4.09 vs 5.09 over the 56 FULLs after `18194422`, at least
+   one zero-row FULL, confounded by the research-floor lapse). Free no
+   slot: the blocked row does not count toward the open cap, and no new
+   row opens. The down-rank stays in place.
+   If you want a clean test, open a forward, agent-owned experiment on the
+   `stale_repeat_hours` / `stale_repeat_max_mid_move` knobs in
+   `strategy/screener-filters.json` when a slot is free. It needs no
+   operator anchor.
+3. Remove ask 1 from the decision queue in `journal/proposals.md` and mark
+   it `actioned`.
+
+**The 12-03 `core/ci.py` proposal is also shipped**, by
+https://github.com/bennyjo/phil/pull/50 (`31107947`). A cancelled check run
+is no longer read as a failure: when a run of the same check name passed on
+the same sha, the cancelled run is ignored. A check whose runs are all
+cancelled is listed in `cancelled_checks` and, with no failed check, makes
+the status `unknown`. Treat `unknown` as "no verdict yet" and re-check
+later, not as a red CI.
