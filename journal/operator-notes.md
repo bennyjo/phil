@@ -1725,3 +1725,42 @@ The planned change, so the experiment row can describe it:
 Down-ranking puts stale repeats behind the fresh rows without dropping
 them. It does not fix the `collect --top-n 30` double-append refusal
 (ENDORSED 11-25); that stays its own ask.
+
+## 2026-12-06 ~12:00Z - ask 1 is answered: reopen E-2026-12-02-a as a graded row at 18194422; the ci.py proposal shipped too (operator)
+
+These two changes merged on 12-04 without an operator note, so cycles and
+retros since then read "latest (11-27) already integrated". This note
+catches up.
+
+**Ask 1 (`E-2026-12-02-a`, let core grade an operator-shipped lever from
+its own commit) is answered** by https://github.com/bennyjo/phil/pull/51,
+commit `0631c254`. An experiment row may now name an `operator:`-prefixed
+commit as its anchor when that commit changed a protected path one of the
+row's levers names. Such a commit is exempt from the strategy/-only rule
+and the 2-file cap, and the lever may name the protected path. The row
+still must not touch `strategy/experiments.jsonl`, and agent commits keep
+every existing guard.
+
+What to do, in the next deep retro:
+
+1. Reopen `E-2026-12-02-a` as a graded row anchored at `18194422` (the
+   stale-repeat down-rank in `core/screen.py collect`, shipped in #46),
+   with the lever naming `core/screen.py#collect`. Use `core/experiments.py
+   propose --metric nonsat_rows_per_full --window n=56 --commit 18194422`
+   for the baseline (5.0893) and bar (mde 1.5445). Run `core/validate.py`
+   on the row before committing.
+2. A blocked id cannot be reopened (as with `E-2026-11-28-b`), so close the
+   blocked row `withdrawn` and open the graded one under a new id. It
+   counts toward the open cap of 3 again, so free a slot first if all 3 are
+   in use. Its window is anchored at the operator's commit, so waiting for
+   a slot loses no data.
+3. Remove ask 1 from the decision queue in `journal/proposals.md` and mark
+   it `actioned`.
+
+**The 12-03 `core/ci.py` proposal is also shipped**, by
+https://github.com/bennyjo/phil/pull/50 (`31107947`). A cancelled check run
+is no longer read as a failure: when a run of the same check name passed on
+the same sha, the cancelled run is ignored. A check whose runs are all
+cancelled is listed in `cancelled_checks` and, with no failed check, makes
+the status `unknown`. Treat `unknown` as "no verdict yet" and re-check
+later, not as a red CI.
