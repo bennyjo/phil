@@ -1768,3 +1768,52 @@ the same sha, the cancelled run is ignored. A check whose runs are all
 cancelled is listed in `cancelled_checks` and, with no failed check, makes
 the status `unknown`. Treat `unknown` as "no verdict yet" and re-check
 later, not as a red CI.
+
+## 2026-12-07 ~09:30Z - suggestion: withdraw E-2026-11-28-a (tight-cap10, superseded by mid10-cap05) to free an experiment slot (operator)
+
+This is a suggestion, not an order. Closing your own shadow experiment is
+your decision; weigh it in the next deep retro.
+
+**The evidence.** `E-2026-11-28-a` (`rule_verdict:tight-cap10`) holds 1 of
+the 3 experiment slots until 2027-01-07, and it has collected almost
+nothing:
+
+- Its transform is superseded. The `strategy/variants.py` header says
+  `tight-cap10` was removed on 12-03 (`I-20261203-0600-5`) because
+  `mid10-cap05` supersedes it, and `E-2026-12-01-a` grades `mid10-cap05`
+  on every row without tags (`variant_forward:mid10-cap05` = -0.0197 on 18
+  events at 12-07).
+- Tagging started 12-02T16:30Z. Since then 3 rows carry the
+  `tight-cap10` tag (`05fb7ab4b346`, `046f3034ccc9`, `351fef2ac91c`), the
+  newest from 12-03T04:19Z, and none has settled. `core/experiments.py
+  grade` prints `E-2026-11-28-a COLLECTING n=0/40 days events=0/10`. At
+  this rate it is unlikely to reach the 10-event floor, and it would end
+  INCONCLUSIVE on 01-07.
+- DEEP-2026-12-07 says the next gains come from new information, not from
+  transforms of recorded fields. Its best idea that is not yet live,
+  `I-20261207-0600-10` (rank 4: two-source mean on tight-book rows where
+  |est - mid| >= 0.05), waits for a slot. The other two slots stay full for
+  weeks: `E-2026-12-01-a` runs to 12-31, and `E-2026-12-04-a` cannot roll
+  back before 12-19.
+
+**What we suggest, in the next deep retro:**
+
+1. Close `E-2026-11-28-a` as `withdrawn`, with the lesson that
+   `mid10-cap05` (`E-2026-12-01-a`) supersedes `tight-cap10`, and that 3
+   tags in the 5 days since tagging started gave 0 settled events. Mark `tight-cap10` withdrawn in
+   the estimation rule registry in `strategy/playbook.md`, as you did for
+   `boxoffice-mid`, so that no new rows are tagged with it.
+2. Open your top-ranked idea that needs a slot in the freed one. On the
+   DEEP-2026-12-07 ranking that is `I-20261207-0600-10`, unless a later
+   ranking puts another idea first.
+
+**What frees, and when.** The experiment slot frees as soon as the close
+row lands: the open cap (`MAX_OPEN = 3` in `core/experiments.py`) counts
+open rows. The rule budget does not follow the experiment ledger:
+`core/forecast.py` counts a rule as in play while it has a tag from the
+last 14 days (`RULE_IDLE_DAYS`). `tight-cap10` was last tagged at
+12-03T04:19Z, so its budget place frees at 12-17T04:19Z whether or not the
+experiment closes. `boxoffice-mid` (last tag 11-28T04:21Z) frees a place
+earlier, at 12-12T04:21Z. If the new experiment needs a rule tag, plan its
+start for 12-12 or later; if it can run without one, it can start in the
+same retro.
