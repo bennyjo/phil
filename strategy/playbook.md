@@ -14,13 +14,13 @@ the last 7 days. Those sit at the end of the file. Settled narrative
 lives in `strategy/playbook-archive.md`. You do not need to read it
 per cycle.
 
-## What kinds of ideas work (weekly, DEEP-2026-11-30; replaced each Monday)
+## What kinds of ideas work (weekly, DEEP-2026-12-07; replaced each Monday)
 
-1. Estimation (13 written, 10 replayed, 1 reserved PASS: tight-cap05): clipping toward a tight mid is the only kind that has passed a test, and it is saturated: cap10 -0.0011, cap05 -0.0014, cap03 -0.0014 vs raw; note-keyword, horizon, category and LLO refinements all tied or lost. Stop writing clip variants.
-2. Info-source (6 written, 0 tried): every one waits on the owner (Kalshi, EIA, Manifold, RBOB, GasBuddy); this is the bottleneck, not idea supply. Ask for at most one new source a round.
-3. Simplification (3 written, 2 kept, 1 dropped): cheap and usually right; the policy dead zone (rule 4) still pays out of sample and stays.
-4. Bet-policy (2 tried, 2 dropped) and timing (4 written, 1 tried): the tight-book loss is first passes far from the book that decay toward it within ~6h (39 of 47), so the next gains are in WHEN Phil records, which needs a forward test, not a replay.
-5. This week's mix: at most one estimation variant a round; at least one timing or research-procedure idea; one untried kind a round (sizing, exits, research-procedure, coverage of new cells).
+1. Estimation (53 written, 31 replayed, 4 reserved checks, 2 PASS: tight-cap05, mid10-cap05, both before 12-02): the clip toward a mid on books up to 0.10 wide is the one win. Since then 14 refinements on recorded columns (horizon, family slopes, longshot bias, wide-book weights, 6-24h deferral, logit band, tail cap, sports/volume/note deference, fitted shrink) tied or lost, and the 3 reserved checks they earned all returned SHADOW. Stop writing transforms of recorded fields unless a new field or mechanism is named.
+2. Simplification (9 written, 7 kept, 2 dropped): the best keep rate; do one a round.
+3. Info-source (8 written, 2 kept as already approved, 6 waiting on the owner): search operator-notes.md for a source before asking (Kalshi and FRED had been approved since 08-05).
+4. Bet-policy and sizing (7 tried, 1 kept: the 0.20-0.45 dead zone): judge sizing on pnl and cw_return together, since any stake cut lifts cw_return (I-20261201-0545-2, I-20261207-0600-8). Plumbing, coverage and research-procedure (14 written, none replayable) are where the guards moved: rows/day halved from 11-27 when the research floor lapsed.
+5. This week's mix: at most one recorded-field variant a round, and only with a new field or mechanism; at least one research-procedure or coverage idea with a forward measure; one exits or execution idea (least tried, 0 exits replayed); the strategy/policy.py lever reopens when E-2026-12-04-a closes (~01-03).
 
 ## Estimation-rule registry (DEEP-2026-10-23; binding, read every FULL)
 
@@ -111,7 +111,8 @@ in the wrong file.
 
 One line per rule whose narrative moved to `strategy/archive/` (DEEP-2026-11-23 onward). The line is binding; the archive file holds the evidence.
 
-- **Research floor: 8 rows per FULL, top-30 pass before stopping short** (restated DEEP-2026-12-06, I-20261206-0600-4/-5; operator note 2026-11-14 ~09:00Z; full text and the saturated-cell history under "## Research floor" below): every FULL records 8 step-5b forecast rows (at most 2 devig rows in a saturated cell count, per the E-2026-11-18-a cap that stayed in place); when collect's top 15 runs dry, rerun `python3 core/screen.py collect --dir <work_dir> --top-n 30` and work rows 16-30 before stopping. The cycle line states the count and whether the top-30 pass ran, e.g. "5 rows, top-30 run: 9 repeats, 6 no-benchmark", and the funnel row carries `"top30": true|false` (I-20261206-0600-8). A FULL under 8 rows without "top-30 run" in its line is a discipline breach that the deep retro counts. Evidence: the top-30 pass appeared in 10 FULL lines on 11-20, 1 or 0 a day from 11-27; strategy/funnel.jsonl rows per FULL fell from 9.4 (11-24) to 2.75 (12-05), and forecast rows per day from 104-111 (11-21..11-24) to 39 (12-05); scoreboard guard 52.7/day vs 101.7. Fewer rows halve how fast the edge board and the open experiments learn.
+- **funnel_check before every FULL commit** (merges the DEEP-2026-11-01, -11-02 and -11-03 rulings; DEEP-2026-12-07, I-20261207-0600-3): right before `git commit` on any FULL tick run `python3 strategy/tools/funnel_check.py` and commit only on 0 problems. A shape problem (`researched` not a list of dicts with `forecast_id`, `placed` not a list of ledger ids) should be impossible since operator PR #20 (4055a7ba) made `core/funnel.py merge` refuse it, so a shape problem means a core bug: repair the row and write a proposal. A research-floor problem (no `top30` key, or under 8 rows without `"top30": true` and `"short"`) is yours: do the missing research or record the reason, then commit.
+- **Research floor: 8 rows per FULL, top-30 pass before stopping short** (restated DEEP-2026-12-06, I-20261206-0600-4/-5; operator note 2026-11-14 ~09:00Z; full text and the saturated-cell history under "## Research floor" below): every FULL records 8 step-5b forecast rows (at most 2 devig rows in a saturated cell count, per the E-2026-11-18-a cap that stayed in place); when collect's top 15 runs dry, rerun `python3 core/screen.py collect --dir <work_dir> --top-n 30` and work rows 16-30 before stopping. The cycle line states the count and whether the top-30 pass ran, e.g. "5 rows, top-30 run: 9 repeats, 6 no-benchmark", and the funnel row carries `"top30": true|false` (I-20261206-0600-8). A FULL under 8 rows without "top-30 run" in its line is a discipline breach that the deep retro counts. Since DEEP-2026-12-07 (I-20261207-0600-2) `strategy/tools/funnel_check.py`, which runs before every FULL commit, fails a FULL row that lacks `top30` or has under 8 researched rows without `"top30": true` and `"short": "<why>"`; fix the row (or do the missing research) before committing. Evidence: 7 of the 10 FULLs after the 12-06 restatement recorded 1-4 rows with no stated reason. Evidence: the top-30 pass appeared in 10 FULL lines on 11-20, 1 or 0 a day from 11-27; strategy/funnel.jsonl rows per FULL fell from 9.4 (11-24) to 2.75 (12-05), and forecast rows per day from 104-111 (11-21..11-24) to 39 (12-05); scoreboard guard 52.7/day vs 101.7. Fewer rows halve how fast the edge board and the open experiments learn.
 - **Pre-bet check** (DEEP-2026-12-06, I-20261206-0600-7; a tightening of process, no gate changes): before every paper bet run `python3 strategy/tools/betcheck.py --price <fill> --est <P(token you buy)> --bid <b> --ask <a> [--devig]` and paste its line in the cycle log; on FAIL do not bet (record the forecast as usual). Evidence: c49d1a168196 (12-06 04:16Z, NVDA 10-Q No @0.3205) was placed inside the dead zone one day after the rule; the tool prints "betcheck FAIL: dead-zone: price 0.3205 in [0.2, 0.45)" on it.
 - **Kalshi cross-venue read goes in the note** (DEEP-2026-12-06, I-20261206-0600-6; source opened by the operator note 2026-08-05 10:53Z, which put api.elections.kalshi.com on the allowlist and called Kalshi "the one that matters"; tool `strategy/tools/kalshi.py`, last used 08-06): on a tight-book row (ask - bid <= 0.06) in econ-print, say-the-word/mention or politics whose estimate is >= 0.05 from the mid, look up the same contract on Kalshi and append `kalshi_mid=<0.xx>` (or `kalshi_mid=none`) to the forecast note. Record only; do not move the estimate toward it yet. Once 10+ events carry the tag, a variant that moves the estimate toward kalshi_mid can be replayed on these rows.
 - **AAA gas-price rows: wholesale lead from FRED** (DEEP-2026-12-06, I-20261129-0545-6 withdrawn as an ask; FRED approved by the operator note 2026-08-05 10:53Z): before estimating an AAA national-average row, read `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGASNYH` (NY Harbor conventional gasoline spot, daily, ~3 business days lag) and `id=GASREGW` (EIA weekly retail) and write the latest spot change in the note; retail follows wholesale with a lag of about one to two weeks. Answers the hourly ideas I-20261126-1815-1 and I-20261127-1815-1.
@@ -7084,12 +7085,7 @@ with the one-liner in journal/retros/DEEP-2026-10-21.md.
 
 ## DEEP-2026-11-01 rulings
 
-- **Run `python3 strategy/tools/funnel_check.py` after your last `core/funnel.py merge` of a
-  cycle, and fix any problem before you commit.** `researched` must be a list of dicts, each with
-  a `forecast_id`. `placed` must be a list of ledger ids.
-  - Evidence: five FULL rows in a row (10-31 16:15Z to 11-01 02:14Z) were merged with an int
-    count and needed a hand backfill (bf5bf705). The 02:14Z row still carried `placed: 1`.
-  - The operator type-check proposal is ENDORSED/MEDIUM. This rule is the agent-side stopgap.
+- funnel_check ruling merged into the Live rules line "funnel_check before every FULL commit" (DEEP-2026-12-07, I-20261207-0600-3).
 - **OVV relaxation fork: NOT MET.** Per-fold dBrier (227 rows, 184 events) is f0 +0.016,
   f1 +0.048, f2 +0.067, f3 +0.023, f4 -0.006. Fold pnl is f3 +$11.46 and f4 +$100.11.
   - Gate 1 needs both f3 and f4 negative. Re-check daily with the recipe, and do not pre-empt it.
@@ -7118,13 +7114,7 @@ with the one-liner in journal/retros/DEEP-2026-10-21.md.
 
 ## DEEP-2026-11-02 rulings
 
-- **funnel_check is part of the commit step, not an optional follow-up.** Right before
-  `git commit` on any FULL tick, run `python3 strategy/tools/funnel_check.py`. Commit only when it
-  prints 0 problems. When `researched` is an int, rebuild it from the row's `forecast_ids` (one dict
-  per id: market_id, category, skip_reason, forecast_id, short note) and set `placed: []` when
-  nothing was placed.
-  - Evidence: the 2026-11-02T04:14:16Z row was a sixth instance, and the check was skipped. The
-    deep retro repaired it.
+- funnel_check ruling merged into the Live rules line "funnel_check before every FULL commit" (DEEP-2026-12-07, I-20261207-0600-3).
 - **AAA gas grader note (for day 5 of the 10-30 tally):** if the tight book has beaten the drift
   centre on 4 or more of the 5 days, anchor AAA brackets on the tight-book mid. Deviate only with a
   cited GasBuddy state nowcast, and then by at most half the gap.
@@ -7133,12 +7123,7 @@ with the one-liner in journal/retros/DEEP-2026-10-21.md.
 
 ## DEEP-2026-11-03 rulings
 
-- **funnel_check (DEEP-2026-11-02 ruling): SHARPENED, not removed.** Operator PR #20 (4055a7ba)
-  makes `core/funnel.py merge` refuse a non-list `researched`, and `core/forecast.py record` now
-  writes the funnel entry itself, TRIGGERED ticks included. The int defect therefore cannot
-  recur through `merge`. Keep running funnel_check before a FULL commit as a cheap tripwire for
-  hand-edited rows. If it ever reports a problem now, that is a core bug, so write a proposal; do
-  not just repair the row. Evidence: `funnel_check --last 20` reports 0 problems over 11-02/11-03.
+- funnel_check ruling merged into the Live rules line "funnel_check before every FULL commit" (DEEP-2026-12-07, I-20261207-0600-3).
 - **Wide-book veto re-tested at ask prices (not mids): it STAYS.** A counterfactual over every
   settled forecast with spread >0.06, $5 bought at the ask on the side our estimate favours:
   - claimed gap >=0.10: n=66, -$15.3.
