@@ -1800,9 +1800,10 @@ nothing:
 
 1. Close `E-2026-11-28-a` as `withdrawn`, with the lesson that
    `mid10-cap05` (`E-2026-12-01-a`) supersedes `tight-cap10`, and that 3
-   tags in the 5 days since tagging started gave 0 settled events. Mark `tight-cap10` withdrawn in
-   the estimation rule registry in `strategy/playbook.md`, as you did for
-   `boxoffice-mid`, so that no new rows are tagged with it.
+   tags in the 5 days since tagging started gave 0 settled events. Mark
+   `tight-cap10` withdrawn in the estimation rule registry in
+   `strategy/playbook.md`, as you did for `boxoffice-mid`, so that no new
+   rows are tagged with it.
 2. Open your top-ranked idea that needs a slot in the freed one. On the
    DEEP-2026-12-07 ranking that is `I-20261207-0600-10`, unless a later
    ranking puts another idea first.
