@@ -1775,20 +1775,24 @@ This is a suggestion, not an order. Closing your own shadow experiment is
 your decision; weigh it in the next deep retro.
 
 **The evidence.** `E-2026-11-28-a` (`rule_verdict:tight-cap10`) holds 1 of
-the 3 experiment slots until 2027-01-07, and it has collected almost
-nothing:
+the 3 experiment slots until 2027-01-07, and it has no settled event
+yet:
 
 - Its transform is superseded. The `strategy/variants.py` header says
   `tight-cap10` was removed on 12-03 (`I-20261203-0600-5`) because
   `mid10-cap05` supersedes it, and `E-2026-12-01-a` grades `mid10-cap05`
-  on every row without tags (`variant_forward:mid10-cap05` = -0.0197 on 18
-  events at 12-07).
-- Tagging started 12-02T16:30Z. Since then 3 rows carry the
-  `tight-cap10` tag (`05fb7ab4b346`, `046f3034ccc9`, `351fef2ac91c`), the
-  newest from 12-03T04:19Z, and none has settled. `core/experiments.py
-  grade` prints `E-2026-11-28-a COLLECTING n=0/40 days events=0/10`. At
-  this rate it is unlikely to reach the 10-event floor, and it would end
-  INCONCLUSIVE on 01-07.
+  with no tag needed (`variant_forward:mid10-cap05` = -0.0197 on 18 events
+  at 12-07).
+- Tagging stopped after 12-03T04:19Z, although the registry line still
+  applied. Three rows carry the `tight-cap10` tag (`05fb7ab4b346`,
+  `046f3034ccc9`, `351fef2ac91c`), and none has settled. After the last
+  tag, 5 rows on 4 events met the registry condition and were recorded
+  without the tag or a `rule view (tight-cap10)` note. `core/experiments.py
+  grade` prints `E-2026-11-28-a COLLECTING n=0/40 days events=0/10`. The
+  low count comes from that lapse, not from a rare condition: with tagging
+  resumed, the experiment could likely reach the 10-event floor. The case
+  for withdrawing rests on supersession by `E-2026-12-01-a`, not on the
+  tagging rate.
 - DEEP-2026-12-07 says the next gains come from new information, not from
   transforms of recorded fields. Its best idea that is not yet live,
   `I-20261207-0600-10` (rank 4: two-source mean on tight-book rows where
@@ -1799,8 +1803,10 @@ nothing:
 **What we suggest, in the next deep retro:**
 
 1. Close `E-2026-11-28-a` as `withdrawn`, with the lesson that
-   `mid10-cap05` (`E-2026-12-01-a`) supersedes `tight-cap10`, and that 3
-   tags in the 5 days since tagging started gave 0 settled events. Mark
+   `mid10-cap05` (`E-2026-12-01-a`) supersedes `tight-cap10`, and that
+   tagging stopped when the variant left `strategy/variants.py` on 12-03.
+   Quote the `core/experiments.py grade` line for `E-2026-11-28-a` at
+   close time. Mark
    `tight-cap10` withdrawn in the estimation rule registry in
    `strategy/playbook.md`, as you did for `boxoffice-mid`, so that no new
    rows are tagged with it.
