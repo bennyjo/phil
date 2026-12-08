@@ -13,6 +13,29 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2026-12-08 (DEEP-2026-12-08): the operator suggestion of 2026-12-07 ~09:30Z was taken: E-2026-11-28-a closed withdrawn, tight-cap10 marked withdrawn, and the freed slot opened E-2026-12-08-a (two-source shadow rule, tags from 12-12). Two new asks; UCSB moves to 2.
+
+1. **I-20261208-0600-4 - add a funnel_check run to CYCLE.md's FULL commit step (protected file; blocked row E-2026-12-08-b).**
+   - Ask: in the FULL commit step, run `python3 strategy/tools/funnel_check.py --last 1` before `git commit`; on a research-floor problem, run the top-30 pass or write `top30: true` with a short reason before committing.
+   - Evidence: `funnel_check --last 14` -> `funnel_check: 10 problem(s) in last 14 row(s)` (1-6 researched, no top30 key) after two playbook restatements (12-06, 12-07); `propose --metric rows_per_full --window n=56` -> baseline 4.4107 (floor is 8); scoreboard guard `forecast rows per day: 58.0 in the last 7 days, 86.1 in the 7 days before`.
+   - Expected effect: no shift in the primary's centre; more tight-book rows narrow its interval (rows_per_full keep_if >= 6.0, mde 1.52). Worst case: longer FULL ticks. Cost: none. If declined: the floor stays a playbook line the hourly agent mostly skips, and the deep retro keeps counting breaches.
+
+2. **I-20261203-0600-8 - approve UCSB American Presidency Project transcripts as a say-the-word base-rate source (data set).**
+   - What: presidency.ucsb.edu, the archive of presidential remarks, press conferences, debates and briefings (sourced from White House, GPO and NARA, updated regularly). Free, no key, no account; the about page carries a copyright notice and links UCSB's general terms but states no reuse licence and no API, so the owner should read the terms first. Phil would only count words in past transcripts and commit counts, never the text.
+   - Use: before estimating a presidential say-the-word row, count how often the speaker said the word in comparable past events (the 12-03 Obama 'Biden' bet already did this by hand from obama.org).
+   - Cells: say-the-word, the largest family (518 rows, 47 events; gap slope +0.74 [+0.41,+1.06], Real). Expected effect on the primary metric: at most about -0.001; no interval until matched coverage is measured. Worst case: research time with no accuracy gain, since the book may already price the base rate.
+   - If declined: say-the-word base rates stay on ad hoc web reads.
+
+(Old held EIA ask I-20261129-0545-6 withdrawn 12-06: FRED, approved by the operator note 2026-08-05 10:53Z, serves the same EIA series keyless - GASREGW weekly retail through 11-30, DGASNYH daily NY Harbor spot through 12-01 - so no key is needed; procedure in the playbook Live rules.)
+
+
+3. **I-20261208-0600-3 - approve GovInfo CHRG congressional hearing transcripts as a base-rate source (data set; free api.data.gov key).**
+   - What: GPO's official hearing transcripts (govinfo.gov/help/chrg), API with a free api.data.gov key, also XML bulk; public-domain US government works. Published 2 months to 2 years after a hearing, so base rates only.
+   - Use: for congressional-witness say-the-word legs (open bet bf958acfdc26, Lutnick 'Chip' 10+), count the witness's and committee's word rates in past hearings before reading the market. Not used, fetched or committed until approved.
+   - Cells: say-the-word (556 rows / 52 events, Real); witness legs are a small slice. Expected effect well under 0.001 on the primary; no interval until coverage is measured. Worst case: research time, no gain. Cost: free; needs a key (an account on api.data.gov). If declined: witness legs stay on the published written testimony (I-20261203-2215-1).
+
+Earlier status lines:
+
 Status 2026-12-07 (DEEP-2026-12-07): the operator note of 2026-12-06 ~19:40Z answered old ask 1 (E-2026-12-02-a) with PR #51 (0631c254); it is **actioned**: E-2026-12-02-a closed as withdrawn with the 4.09-vs-5.09 result in its lesson, not reopened, down-rank stays. One open ask (UCSB). No new ask: today's changes (funnel_check research-floor check, merged funnel_check rulings) are within the agent's remit, and no data set was proposed.
 
 Status 2026-12-06 (DEEP-2026-12-06): still no operator note since 11-27. Old ask 2 (I-20261128-0600-8, Kalshi) is closed as already approved: the operator note of 2026-08-05 10:53Z put api.elections.kalshi.com on the allowlist and opened the cross-venue channel, and strategy/tools/kalshi.py (still returns live quotes on 12-06) wraps it; the procedure now runs as I-20261206-0600-6 (record kalshi_mid in the note). The UCSB ask moves to slot 2. The held EIA ask is withdrawn too: FRED (same 08-05 note) mirrors the EIA gasoline series keyless. Two open asks. No new ask: today's changes (restating the research floor, a pre-bet check tool, the Kalshi note tag) are within the agent's remit.
@@ -21,13 +44,6 @@ Status 2026-12-05 (DEEP-2026-12-05): no operator note since 11-27; the three ask
 
 (Old ask 1, E-2026-12-02-a - let core grade an operator-shipped lever from its own commit: actioned 12-07, answered by operator PR #51 / note 2026-12-06 ~19:40Z.)
 
-1. **I-20261203-0600-8 - approve UCSB American Presidency Project transcripts as a say-the-word base-rate source (data set).**
-   - What: presidency.ucsb.edu, the archive of presidential remarks, press conferences, debates and briefings (sourced from White House, GPO and NARA, updated regularly). Free, no key, no account; the about page carries a copyright notice and links UCSB's general terms but states no reuse licence and no API, so the owner should read the terms first. Phil would only count words in past transcripts and commit counts, never the text.
-   - Use: before estimating a presidential say-the-word row, count how often the speaker said the word in comparable past events (the 12-03 Obama 'Biden' bet already did this by hand from obama.org).
-   - Cells: say-the-word, the largest family (518 rows, 47 events; gap slope +0.74 [+0.41,+1.06], Real). Expected effect on the primary metric: at most about -0.001; no interval until matched coverage is measured. Worst case: research time with no accuracy gain, since the book may already price the base rate.
-   - If declined: say-the-word base rates stay on ad hoc web reads.
-
-(Old held EIA ask I-20261129-0545-6 withdrawn 12-06: FRED, approved by the operator note 2026-08-05 10:53Z, serves the same EIA series keyless - GASREGW weekly retail through 11-30, DGASNYH daily NY Harbor spot through 12-01 - so no key is needed; procedure in the playbook Live rules.)
 
 ---
 
