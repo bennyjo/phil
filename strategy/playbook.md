@@ -7660,3 +7660,16 @@ other)" or "6 rows: 4 sat-devig, top-30 exhausted".
   say whether the RECORDED OUTCOME TOKEN won, not whether the estimate was good. Take the
   resolved side from `outcome_won`, then compute own−mid with y = 1 iff
   `outcome_won == outcome`. A low est on a LOST Yes row is a good forecast.
+
+## 2026-12-08 12:15Z: Israel–Lebanon daily strike family: drone reports are not Yes evidence (RETRO-20261208-1215)
+
+Evidence: 3b2fab41ad35 (Dec 4, own .93, resolved No) rested on one NNA/AA "Israeli drone fired a
+missile at a truck" report; e4d923b44d45 (Dec 7, own .80 on an NNA drone-hit-a-house report) had to be
+superseded to .20 after the book collapsed. Rules exclude short-range loitering munitions / FPV
+drones / artillery and need a consensus of credible reporting. Method for this family:
+(1) Yes evidence = a warplane/fighter-jet air strike, or an IDF-announced strike, reported by a
+non-party outlet (Reuters/AP/AFP/ToI) — not NNA-only drone or "explosive-laden drone" reports.
+(2) Base rate = resolved siblings of the last 7 days, not the trailing month (Nov 22/25 Yes predates
+the current minor-drone regime; Dec 2/4/6/7 went or are trading No).
+(3) A wide book whose bid sits far below the mid (e.g. .50/.96) on a day with only drone reports is
+the market flagging the classification dispute: treat as interpretive, forecast-only.
