@@ -13,6 +13,8 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2026-12-09 (DEEP-2026-12-09): no operator note since 12-07; the three asks stand unchanged and in the same order. A fourth data-set candidate is held below the queue, not asked: I-20261209-0600-6, the Panama Canal Authority's monthly Canal Operations Summaries (pancanal.com PDFs: daily average/high/low oceangoing transits; free, no key, terms not yet read) as base rates for Panama ship-transit legs - expected effect under 0.0002 on the primary, smaller than ask 2; it moves up if an ask closes.
+
 Status 2026-12-08 (DEEP-2026-12-08): the operator suggestion of 2026-12-07 ~09:30Z was taken: E-2026-11-28-a closed withdrawn, tight-cap10 marked withdrawn, and the freed slot opened E-2026-12-08-a (two-source shadow rule, tags from 12-12). Two new asks; UCSB moves to 2.
 
 1. **I-20261208-0600-4 - add a funnel_check run to CYCLE.md's FULL commit step (protected file; blocked row E-2026-12-08-b).**
