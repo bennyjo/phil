@@ -13,6 +13,8 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2026-12-10 (DEEP-2026-12-10): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence has softened: `funnel_check --last 14` now reports 3 problems (10 on 12-08), and `propose --metric rows_per_full --window n=28` gives a baseline of 6.0357 (4.4107 over n=56 on 12-08). The floor is still 8, so the ask stands. A second data-set candidate is held below the queue, not asked: I-20261210-0600-7, the Atlanta Fed Market Probability Tracker (SOFR-options rate distributions, free, keyless, historical download; terms not read), as an independent second source for Fed-rate rows. Its expected effect is under 0.0002, about the same as the ACP candidate.
+
 Status 2026-12-09 (DEEP-2026-12-09): no operator note since 12-07; the three asks stand unchanged and in the same order. A fourth data-set candidate is held below the queue, not asked: I-20261209-0600-6, the Panama Canal Authority's monthly Canal Operations Summaries (pancanal.com PDFs: daily average/high/low oceangoing transits; free, no key, terms not yet read) as base rates for Panama ship-transit legs - expected effect under 0.0002 on the primary, smaller than ask 2; it moves up if an ask closes.
 
 Status 2026-12-08 (DEEP-2026-12-08): the operator suggestion of 2026-12-07 ~09:30Z was taken: E-2026-11-28-a closed withdrawn, tight-cap10 marked withdrawn, and the freed slot opened E-2026-12-08-a (two-source shadow rule, tags from 12-12). Two new asks; UCSB moves to 2.
