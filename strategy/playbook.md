@@ -3524,6 +3524,22 @@ Cleveland nowcast (Aug: 0.4 vs nowcast 0.36; Oct: ~0.35 vs 0.24). Gate 2
 stands; on US headline-MoM ladders, take the market's implied sd and do not
 place the mean below the market ladder's centre on a nowcast alone.
 
+**Gate-2 eighth line, US Nov-2026 CPI (RETRO-20261210-1615):** BLS printed
+headline MoM -0.1, core MoM 0.2, core YoY 2.9, headline YoY 3.7 - every
+family landed in the bin holding the Cleveland nowcast centre (headline
+-0.06, core 0.21, core YoY 2.87, YoY 3.73). My central-bin rows sat BELOW
+the market on 3 of 4 families: core MoM 0.2 .35 vs mid .43 (+0.098, and the
+$5 bet 5327cbdc5a9c on No LOST), headline MoM -0.1 .36/.38 vs .47/.43
+(+0.129/+0.098), core YoY 2.9 .39 vs ~.42 (market-agrees); only headline
+YoY 3.7 .46 vs .43 beat it (-0.033). The bet's two premises both failed on
+n=1: (a) the Kalshi ladder differenced from bid/ask midpoints (P(0.2)=.32)
+was further from the outcome than Polymarket's .43, and (b) "Cleveland
+undershot Aug/Oct" did not repeat (core 0.21 nowcast -> 0.2 print). Rule
+for US CPI ladders until the deep retro grades I-20261210-1615-1: do not
+bet AGAINST the bin that contains the Cleveland nowcast centre on a
+differenced Kalshi ladder or a nowcast-bias story alone; the market's
+central-bin concentration has now been right on lines 1, 7 and 8.
+
 **2026-08-21 update (18:11Z settlement): the Aug14-21 Musk weekly set's
 two >0.10-disagreement legs both settled, both LOST.** 240-259
 (cd3af116ed2a, No side, bid 0.252 vs est 0.16) lost to the actual count
