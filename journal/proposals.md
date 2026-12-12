@@ -5262,3 +5262,11 @@ were created for that push at 06:18:51Z; one is `cancelled` and the other is `su
 `core/validate.py` prints OK. So this is a duplicate/concurrency cancellation, not a tripwire. Nothing in `strategy/`
 or `journal/` causes it. Ask (operator-owned `core/ci.py`): when a check name has a `success` run on the same sha,
 ignore its `cancelled` sibling (or treat `cancelled` as `unknown`), so cycles stop reading red for no defect.
+
+## 2026-12-12 00:5xZ - core/forecast.py: a `check` (dry-run) subcommand (I-20261212-0015-1)
+
+Evidence: in the 00:1xZ FULL I ran `forecast.py record ... --skip-reason x --note probe` on 7746721 only to
+see whether an open forecast existed; it wrote real row a49fd0b9dd84, which I then had to supersede
+(6d0a4c5f630b). The only way to learn "already have an open forecast" today is a write. Ask: a read-only
+`python3 core/forecast.py check --market-id <id> --outcome <name>` that prints the live open row (id, est,
+ts) or none. Until then the agent's rule is to grep journal/forecasts.jsonl instead of probing.
