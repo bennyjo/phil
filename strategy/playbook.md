@@ -895,6 +895,13 @@ search traps documented below (§Search-result traps). Rules for spending it:
    tour — the 2026-08-04 "visible but untradeable" gate no longer applies
    there; still gate on `sports` actually listing the relevant tennis key
    before spending research on a tennis candidate.
+5. **In-play Test-cricket draw legs (RETRO-20261213-1415):** record a
+   forecast only from a same-tick `odds.py cricket_test_match` devig (or a
+   live score read that states overs left and the lead); never from a
+   venue/era draw base rate. Evidence: Perth AUS v NZ draw chain, base-rate
+   rows 65884818d524 (.15 vs .25) and 8b16729006e7 (.33 vs .46) lost +0.160
+   and +0.157 dBrier, devig rows f64a9d6cb1bd / fece8abdce77 +0.024 / +0.006.
+   With neither source available, skip with no forecast. Idea I-20261213-1415-1.
 If the key is missing or the budget is exhausted, `core/odds.py` exits with
 a clear message — log it and fall back to WebSearch, never work around the
 guard.
