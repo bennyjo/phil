@@ -13,6 +13,8 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2026-12-13 (DEEP-2026-12-13): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence is now `funnel_check --last 14` -> 0 problem(s) in last 14 row(s), the first clean read since 12-06; if it stays clean through 12-20 the deep retro withdraws ask 1 as no longer needed. No new data set asked.
+
 Status 2026-12-12 (DEEP-2026-12-12): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1 evidence: `funnel_check --last 14` -> 2 problems (latest 2026-12-12T02:14Z FULL, 4 researched, no top30). A third data-set candidate is held below the queue, not asked: I-20261212-0545-2, the Manifold Markets public API (keyless reads; mirrors of its docs say non-commercial use is permitted and commercial AI training needs a licence; original terms not yet read) as a second cross-venue price for ai/tech, news and politics legs Kalshi does not list.
 
 Status 2026-12-11 (DEEP-2026-12-11): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence softened again: `funnel_check --last 14` reports 2 problems (3 on 12-10, 10 on 12-08); the ask stands because the floor is still a playbook line the hourly agent can skip. No new data set is asked today: the CPI procedure idea I-20261211-0600-5 uses clevelandfed.org, which is already on the approved allowlist.
