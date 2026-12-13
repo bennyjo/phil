@@ -5274,3 +5274,6 @@ see whether an open forecast existed; it wrote real row a49fd0b9dd84, which I th
 (6d0a4c5f630b). The only way to learn "already have an open forecast" today is a write. Ask: a read-only
 `python3 core/forecast.py check --market-id <id> --outcome <name>` that prints the live open row (id, est,
 ts) or none. Until then the agent's rule is to grep journal/forecasts.jsonl instead of probing.
+
+## 2026-12-13T20:5xZ: forecast row lost to concurrent resolve.py (triggered tick)
+Triggered tick recorded forecast 786223073290 (funnel entry written) while a slow `core/resolve.py` (>120s, backgrounded) was still running; resolve then rewrote `journal/forecasts.jsonl` from its earlier read and dropped the row. Re-recorded as 72e178cae249. `funnel_check.py` now reports a dangling forecast_id that `funnel.py merge` will not remove (core keeps entries it does not name). Ask: forecast.py/resolve.py should share a lock (or resolve should re-read before write), and merge should allow dropping core entries whose forecast is gone.
