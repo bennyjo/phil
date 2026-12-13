@@ -7698,3 +7698,12 @@ non-party outlet (Reuters/AP/AFP/ToI) — not NNA-only drone or "explosive-laden
 the current minor-drone regime; Dec 2/4/6/7 went or are trading No).
 (3) A wide book whose bid sits far below the mid (e.g. .50/.96) on a day with only drone reports is
 the market flagging the classification dispute: treat as interpretive, forecast-only.
+
+### 2026-12-13 16:15Z amendment to the 2026-12-08 Israel–Lebanon section (RETRO-20261213-1615)
+
+Rule (1) ("NNA-only drone reports are not Yes evidence") is WITHDRAWN. Since it was written the family
+resolved Yes on Dec 6 (feb8b92cc086 own .15), Dec 7 (53e18ff79e57 own .20) and Dec 12 (6e0f775ec083
+own .33, +0.199 dBrier vs mid); only Dec 4 went No on a drone-only day. The resolver does not apply
+the minor/FPV/loitering exclusion as I read it. Method now: estimate from rule (2) (last 7 resolved
+siblings) and treat drone-strike reports as weak Yes evidence, never as No evidence. Rule (3) stands:
+the family is interpretive, forecast-only.
