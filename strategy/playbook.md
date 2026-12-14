@@ -14,13 +14,13 @@ the last 7 days. Those sit at the end of the file. Settled narrative
 lives in `strategy/playbook-archive.md`. You do not need to read it
 per cycle.
 
-## What kinds of ideas work (weekly, DEEP-2026-12-07; replaced each Monday)
+## What kinds of ideas work (weekly, DEEP-2026-12-14; replaced each Monday)
 
-1. Estimation (53 written, 31 replayed, 4 reserved checks, 2 PASS: tight-cap05, mid10-cap05, both before 12-02): the clip toward a mid on books up to 0.10 wide is the one win. Since then 14 refinements on recorded columns (horizon, family slopes, longshot bias, wide-book weights, 6-24h deferral, logit band, tail cap, sports/volume/note deference, fitted shrink) tied or lost, and the 3 reserved checks they earned all returned SHADOW. Stop writing transforms of recorded fields unless a new field or mechanism is named.
-2. Simplification (9 written, 7 kept, 2 dropped): the best keep rate; do one a round.
-3. Info-source (8 written, 2 kept as already approved, 6 waiting on the owner): search operator-notes.md for a source before asking (Kalshi and FRED had been approved since 08-05).
-4. Bet-policy and sizing (7 tried, 1 kept: the 0.20-0.45 dead zone): judge sizing on pnl and cw_return together, since any stake cut lifts cw_return (I-20261201-0545-2, I-20261207-0600-8). Plumbing, coverage and research-procedure (14 written, none replayable) are where the guards moved: rows/day halved from 11-27 when the research floor lapsed.
-5. This week's mix: at most one recorded-field variant a round, and only with a new field or mechanism; at least one research-procedure or coverage idea with a forward measure; one exits or execution idea (least tried, 0 exits replayed); the strategy/policy.py lever reopens when E-2026-12-04-a closes (~01-03).
+1. Estimation (100 written, 59 replayed, 57 dropped, 2 reserved PASS on their own merit: tight-cap05, mid10-cap05, both before 12-02): the 0.05 clip toward the mid on books up to 0.10 wide is still the one win. Twelve rounds of per-row refinements since (mid level both ways, family blends, veto/skip fields, horizon, repeat rows, fitted weights) landed within +/-0.0003 of it. Stop replaying recorded-field transforms unless they use a field or mechanism the log has never tried.
+2. Simplification (17 written, 9 kept, 4 dropped): still the best keep rate; do one a round.
+3. Info-source (17 written, 2 kept, the rest waiting on the owner or held): search operator-notes.md for an approved source before asking (api.weather.gov, FRED and Kalshi were already approved).
+4. Research-procedure, timing and coverage (30 written, 6 replayed, 1 kept) cannot be judged by a replay. They need forward measures (rows per FULL, cell rows per week, the primary itself). Two thirds of the primary's 30-day deficit sits in first-pass rows the hourly agent later supersedes, and that is where the next gain is: the live clip after E-2026-12-01-a closes (~12-31).
+5. This week's mix: no new recorded-field variant without a new field. Write at least one procedure or timing idea with a forward measure, one coverage idea, and one exits or execution idea (exits 0 of 4 tried, execution 1 of 4). The strategy/policy.py lever reopens when E-2026-12-04-a closes (~01-03).
 
 ## Estimation-rule registry (DEEP-2026-10-23; binding, read every FULL)
 
