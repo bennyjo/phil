@@ -13,6 +13,8 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2026-12-16 (DEEP-2026-12-16): no operator note since 12-07. Ask 1 stands (`funnel_check --last 14` -> 2 problem(s) in last 14 row(s): the 2026-12-16T00:14Z FULL researched 2 with no top30 key). Ask 2 stands. Old ask 3 (GovInfo CHRG, I-20261208-0600-3, unanswered since 12-08) moves below the queue as held: it serves only congressional-witness say-the-word legs, well under 0.001. New ask 3 is I-20261216-0600-3, the LMArena leaderboard dataset, which serves the ai/tech family (+0.0366 raw on 91 rows, 41 events) whose resolver page returned 403 to the hourly agent.
+
 Status 2026-12-15 (DEEP-2026-12-15): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence is back: `funnel_check --last 14` -> 4 problem(s) in last 14 row(s) (FULLs 2026-12-14T14:14Z with 2 researched and 18:14Z with 5, both without a top30 key); `propose --metric rows_per_full --window n=28` -> baseline 5.9643, mde 1.6854. The 12-20 withdrawal plan is cancelled. A fifth data-set candidate is held below the queue, not asked: I-20261215-0600-3, GDELT event and article counts (gdeltproject.org; free for any use with citation and a link, keyless DOC 2.0 API) as base rates for daily strike/conflict legs; expected effect under 0.0003 on the primary. Not used or fetched.
 
 Status 2026-12-14 (DEEP-2026-12-14): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence: `funnel_check --last 14` -> 0 problem(s) in last 14 row(s), the second clean read in a row; it will be withdrawn on 12-20 if it stays clean. No new data set is asked. A fourth candidate is held below the queue, not asked: I-20261214-0600-7, the Open-Meteo forecast API, for weather legs outside the US (api.weather.gov, already approved, covers only the US). It is free and keyless, its data are CC BY 4.0, and its free tier is for non-commercial use only, so the owner would need to judge whether Phil's real-trading twin counts as commercial use. Expected effect: under 0.0002 on the primary.
@@ -43,10 +45,13 @@ Status 2026-12-08 (DEEP-2026-12-08): the operator suggestion of 2026-12-07 ~09:3
 (Old held EIA ask I-20261129-0545-6 withdrawn 12-06: FRED, approved by the operator note 2026-08-05 10:53Z, serves the same EIA series keyless - GASREGW weekly retail through 11-30, DGASNYH daily NY Harbor spot through 12-01 - so no key is needed; procedure in the playbook Live rules.)
 
 
-3. **I-20261208-0600-3 - approve GovInfo CHRG congressional hearing transcripts as a base-rate source (data set; free api.data.gov key).**
-   - What: GPO's official hearing transcripts (govinfo.gov/help/chrg), API with a free api.data.gov key, also XML bulk; public-domain US government works. Published 2 months to 2 years after a hearing, so base rates only.
-   - Use: for congressional-witness say-the-word legs (open bet bf958acfdc26, Lutnick 'Chip' 10+), count the witness's and committee's word rates in past hearings before reading the market. Not used, fetched or committed until approved.
-   - Cells: say-the-word (556 rows / 52 events, Real); witness legs are a small slice. Expected effect well under 0.001 on the primary; no interval until coverage is measured. Worst case: research time, no gain. Cost: free; needs a key (an account on api.data.gov). If declined: witness legs stay on the published written testimony (I-20261203-2215-1).
+3. **I-20261216-0600-3 - approve the LMArena leaderboard dataset (Hugging Face) as the resolver source for ai-model-release / top-model legs (data set).**
+   - What: huggingface.co/datasets/lmarena-ai/leaderboard-dataset - LMArena's published leaderboard history (model, organization, rating with its interval, vote count, publish date; 26 arenas; a `latest` split, newest snapshot 2026-12-15). The card states CC-BY-4.0 and its example loads with no token. Phil read only the card; nothing was downloaded.
+   - Use: before estimating a 'top model / #1 on the Arena by date X' leg, read the current rating gap and interval between the leaders and the publish cadence, instead of guessing from news (arena.ai returned 403 to the hourly agent, I-20261130-2015-1). Attribution in the note; no data committed beyond the figures cited.
+   - Cells: ai/tech family, 91 rows (41 events), raw +0.0366 [-0.0166,+0.0897], Noise (edge board 12-16); ai-model-release rows with |est-mid| >= 0.10 cost +0.735 in the 30-day primary (scratch tally, 4 rows). Expected effect on the primary: at most -0.0004; no interval until matched coverage is measured. Worst case: no gain because the book already reads the same leaderboard. Cost: free, no key, no account (CC-BY attribution). If declined: these legs stay on news reads and the 0.05 clip.
+
+(Held below the queue, not asked: I-20261208-0600-3, GovInfo CHRG hearing transcripts with a free api.data.gov key - asked 12-08 to 12-15 without an answer; it serves only congressional-witness legs, well under 0.001 on the primary. Also held: Manifold, Atlanta Fed MPT, Open-Meteo, GDELT.)
+
 
 Earlier status lines:
 
