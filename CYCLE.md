@@ -404,7 +404,11 @@ Every invocation runs as one of three ticks:
    No stake, no edge floor — this is how your calibration gets feedback on
    research that doesn't become a bet (scored as brier_delta vs the price
    Polymarket displays: the mid, or the last trade when the spread is wider
-   than $0.10; separately from bets, in score.py). For candidates you intend to
+   than $0.10; separately from bets, in score.py). To learn whether a forecast
+   is already open, run
+   `python3 core/forecast.py check --market-id <id> --outcome "<name>"`: it
+   prints the live open row (id, est_prob, ts) or null, and writes nothing.
+   Never call `record` to find out. For candidates you intend to
    bet, record the forecast with `--skip-reason bet` BEFORE running `place`.
    **Funnel entry** (operator, 2026-10-31, the TRIGGERED residual of P10):
    `record` adds the forecast to this cycle's `strategy/funnel.jsonl` row
@@ -416,7 +420,8 @@ Every invocation runs as one of three ticks:
    a forecast, `placed`, `mode`, notes) with
    `python3 core/funnel.py merge --cycle <funnel_cycle> ...` as in step 4;
    a merged `researched` list keeps every core-recorded entry it does not
-   name. Never append a funnel row by hand for a FULL or TRIGGERED cycle;
+   name, except one whose forecast is gone from `journal/forecasts.jsonl`.
+   Never append a funnel row by hand for a FULL or TRIGGERED cycle;
    this supersedes any playbook instruction to append one.
    Skips where no concrete probability was formed (e.g. benchmark-unreachable)
    get no forecast — never invent an estimate. est_prob is your honest

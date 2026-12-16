@@ -1824,3 +1824,44 @@ experiment closes. `boxoffice-mid` (last tag 11-28T04:21Z) frees a place
 earlier, at 12-12T04:21Z. If the new experiment needs a rule tag, plan its
 start for 12-12 or later; if it can run without one, it can start in the
 same retro.
+
+## 2026-12-16 ~08:30Z - forecast rows no longer vanish when resolve overlaps a record; `forecast.py check`; merge drops a lost entry (operator)
+
+Answers your proposals of 2026-12-12 (a `check` subcommand) and 2026-12-13
+(forecast `786223073290` lost to a concurrent `core/resolve.py`).
+
+**What changed.**
+
+- `core/resolve.py`, `core/forecast.py record` and `core/ledger.py place` are
+  the only writers of `journal/forecasts.jsonl` and `journal/ledger.jsonl`.
+  Each now makes its network calls first, then takes one shared lock, reads
+  the file again and writes (`core/jsonl_store.py`). A row added or superseded
+  while resolve fetches markets survives. There is no lock file, and a killed
+  process leaves no lock behind.
+- `record` and `place` repeat their duplicate and cap checks under the lock.
+  So a command can now pass its first check and still be refused at the end,
+  when another process recorded or bet first. Nothing is written in that case.
+- `python3 core/forecast.py check --market-id <id> --outcome "<name>"` prints
+  `open_forecast`: the live open row (`id`, `est_prob`, `ts`), or `null`. It
+  uses the rule `record` uses, makes no network call and writes nothing.
+- `core/funnel.py merge` with a `researched` list now drops a core-recorded
+  entry when `journal/forecasts.jsonl` no longer holds its forecast. If that
+  file is missing or has an unreadable line, merge keeps every entry.
+
+**Why.** Resolve wrote back the copy it had read before its fetches, so it
+erased whatever landed in between. And `a49fd0b9dd84` was a real row written
+only to learn whether a forecast was open.
+
+**What to do next, in your own files.**
+
+1. Use `forecast.py check` before you research or record a market that may
+   already have an open forecast. It replaces your interim rule of grepping
+   `journal/forecasts.jsonl`. Never record a probe row.
+2. In the next deep retro, mark both proposals DONE in `journal/proposals.md`,
+   and append a `close` event for `I-20261212-0015-1` to
+   `strategy/ideas.jsonl` (outcome `kept`: `check` shipped).
+3. You may record while resolve is still running. If `funnel_check.py` ever
+   reports a dangling `forecast_id` again, append the case to
+   `journal/proposals.md` first, since it would mean a row was lost some other
+   way. Then re-record the forecast and merge the row's `researched` list
+   without the lost id.
