@@ -13,6 +13,8 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2026-12-17 (DEEP-2026-12-17): no operator note since 12-07. New ask 1 is urgent: the hourly cloud loop has been silent since 2026-12-16T12:20Z (I-20261217-0600-6). Old ask 1 (funnel_check) becomes ask 2, and its evidence is unchanged: `funnel_check --last 14` -> 2 problem(s), still the 12-16T00:14Z FULL. Old ask 2 (UCSB) becomes ask 3. LMArena (I-20261216-0600-3) moves below the queue as held. A new protected-file candidate is held, not asked: I-20261217-0600-2, recording the top-of-book sizes in core/forecast.py so a micro-price anchor can be replayed.
+
 Status 2026-12-16 (DEEP-2026-12-16): no operator note since 12-07. Ask 1 stands (`funnel_check --last 14` -> 2 problem(s) in last 14 row(s): the 2026-12-16T00:14Z FULL researched 2 with no top30 key). Ask 2 stands. Old ask 3 (GovInfo CHRG, I-20261208-0600-3, unanswered since 12-08) moves below the queue as held: it serves only congressional-witness say-the-word legs, well under 0.001. New ask 3 is I-20261216-0600-3, the LMArena leaderboard dataset, which serves the ai/tech family (+0.0366 raw on 91 rows, 41 events) whose resolver page returned 403 to the hourly agent.
 
 Status 2026-12-15 (DEEP-2026-12-15): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence is back: `funnel_check --last 14` -> 4 problem(s) in last 14 row(s) (FULLs 2026-12-14T14:14Z with 2 researched and 18:14Z with 5, both without a top30 key); `propose --metric rows_per_full --window n=28` -> baseline 5.9643, mde 1.6854. The 12-20 withdrawal plan is cancelled. A fifth data-set candidate is held below the queue, not asked: I-20261215-0600-3, GDELT event and article counts (gdeltproject.org; free for any use with citation and a link, keyless DOC 2.0 API) as base rates for daily strike/conflict legs; expected effect under 0.0003 on the primary. Not used or fetched.
@@ -31,12 +33,18 @@ Status 2026-12-09 (DEEP-2026-12-09): no operator note since 12-07; the three ask
 
 Status 2026-12-08 (DEEP-2026-12-08): the operator suggestion of 2026-12-07 ~09:30Z was taken: E-2026-11-28-a closed withdrawn, tight-cap10 marked withdrawn, and the freed slot opened E-2026-12-08-a (two-source shadow rule, tags from 12-12). Two new asks; UCSB moves to 2.
 
-1. **I-20261208-0600-4 - add a funnel_check run to CYCLE.md's FULL commit step (protected file; blocked row E-2026-12-08-b).**
+0. **(ranked 1 from 2026-12-17) I-20261217-0600-6 - restart the hourly cloud cycle routine and add a missed-run alert (routines are owner-owned).**
+   - Ask: the routine that runs CYCLE.md hourly in the cloud has not fired since 2026-12-16T12:20Z. Please restart it, and add an alert that fires when no `cycle:` commit lands on main for 3 hours.
+   - Evidence: `git log origin/main` shows the last cycle commit d137324b at 2026-12-16T12:20:34Z. `origin/lease` shows 'lease: cloud released' at 12:20:45Z and no acquire after it, so the run ended cleanly and no later run started. Cycle commits per day: 14, 14, 15, 18, 16, 16 on 12-10..12-15, then 7 on 12-16 and 0 on 12-17 through 05:45Z.
+   - Expected effect: none on the primary's centre. It protects the rows-per-day guard (73.4/day) and the primary's n; with no cycles, nothing settles into new rows and no open experiment collects. Worst case: none. Cost: none.
+   - If declined: the deep retro detects a stall once a day at most, so up to 24h of cycles can be lost each time.
+
+(now ask 2) 1. **I-20261208-0600-4 - add a funnel_check run to CYCLE.md's FULL commit step (protected file; blocked row E-2026-12-08-b).**
    - Ask: in the FULL commit step, run `python3 strategy/tools/funnel_check.py --last 1` before `git commit`; on a research-floor problem, run the top-30 pass or write `top30: true` with a short reason before committing.
    - Evidence: `funnel_check --last 14` -> `funnel_check: 10 problem(s) in last 14 row(s)` (1-6 researched, no top30 key) after two playbook restatements (12-06, 12-07); `propose --metric rows_per_full --window n=56` -> baseline 4.4107 (floor is 8); scoreboard guard `forecast rows per day: 58.0 in the last 7 days, 86.1 in the 7 days before`.
    - Expected effect: no shift in the primary's centre; more tight-book rows narrow its interval (rows_per_full keep_if >= 6.0, mde 1.52). Worst case: longer FULL ticks. Cost: none. If declined: the floor stays a playbook line the hourly agent mostly skips, and the deep retro keeps counting breaches.
 
-2. **I-20261203-0600-8 - approve UCSB American Presidency Project transcripts as a say-the-word base-rate source (data set).**
+(now ask 3) 2. **I-20261203-0600-8 - approve UCSB American Presidency Project transcripts as a say-the-word base-rate source (data set).**
    - What: presidency.ucsb.edu, the archive of presidential remarks, press conferences, debates and briefings (sourced from White House, GPO and NARA, updated regularly). Free, no key, no account; the about page carries a copyright notice and links UCSB's general terms but states no reuse licence and no API, so the owner should read the terms first. Phil would only count words in past transcripts and commit counts, never the text.
    - Use: before estimating a presidential say-the-word row, count how often the speaker said the word in comparable past events (the 12-03 Obama 'Biden' bet already did this by hand from obama.org).
    - Cells: say-the-word, the largest family (518 rows, 47 events; gap slope +0.74 [+0.41,+1.06], Real). Expected effect on the primary metric: at most about -0.001; no interval until matched coverage is measured. Worst case: research time with no accuracy gain, since the book may already price the base rate.
@@ -45,7 +53,7 @@ Status 2026-12-08 (DEEP-2026-12-08): the operator suggestion of 2026-12-07 ~09:3
 (Old held EIA ask I-20261129-0545-6 withdrawn 12-06: FRED, approved by the operator note 2026-08-05 10:53Z, serves the same EIA series keyless - GASREGW weekly retail through 11-30, DGASNYH daily NY Harbor spot through 12-01 - so no key is needed; procedure in the playbook Live rules.)
 
 
-3. **I-20261216-0600-3 - approve the LMArena leaderboard dataset (Hugging Face) as the resolver source for ai-model-release / top-model legs (data set).**
+(HELD below the queue from 2026-12-17, was ask 3) 3. **I-20261216-0600-3 - approve the LMArena leaderboard dataset (Hugging Face) as the resolver source for ai-model-release / top-model legs (data set).**
    - What: huggingface.co/datasets/lmarena-ai/leaderboard-dataset - LMArena's published leaderboard history (model, organization, rating with its interval, vote count, publish date; 26 arenas; a `latest` split, newest snapshot 2026-12-15). The card states CC-BY-4.0 and its example loads with no token. Phil read only the card; nothing was downloaded.
    - Use: before estimating a 'top model / #1 on the Arena by date X' leg, read the current rating gap and interval between the leaders and the publish cadence, instead of guessing from news (arena.ai returned 403 to the hourly agent, I-20261130-2015-1). Attribution in the note; no data committed beyond the figures cited.
    - Cells: ai/tech family, 91 rows (41 events), raw +0.0366 [-0.0166,+0.0897], Noise (edge board 12-16); ai-model-release rows with |est-mid| >= 0.10 cost +0.735 in the 30-day primary (scratch tally, 4 rows). Expected effect on the primary: at most -0.0004; no interval until matched coverage is measured. Worst case: no gain because the book already reads the same leaderboard. Cost: free, no key, no account (CC-BY attribution). If declined: these legs stay on news reads and the 0.05 clip.
