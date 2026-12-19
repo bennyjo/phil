@@ -261,6 +261,25 @@ class ForecastRow(FunnelRow):
         self.assertEqual(ids, [None, kept["recorded"]])
         self.assert_reconciles()
 
+    def test_agent_merge_drops_only_an_entry_whose_forecast_is_gone(self):
+        cycle = self.prepare()["funnel_cycle"]
+        lost, kept = self.record("1001")["recorded"], self.record("1002")["recorded"]
+        both = self.forecasts.read_text()
+        without = "".join(line + "\n" for line in both.splitlines() if lost not in line)
+
+        def merged_ids():
+            self.run_core("core/funnel.py", "merge", "--cycle", cycle,
+                          "--json", '{"researched": []}')
+            return [e["forecast_id"] for e in self.rows()[-1]["researched"]]
+        self.assertEqual(merged_ids(), [lost, kept])
+        self.forecasts.write_text(without + "<<<<<<< not json\n")
+        self.assertEqual(merged_ids(), [lost, kept], "an unreadable file proves nothing")
+        self.forecasts.unlink()
+        self.assertEqual(merged_ids(), [lost, kept], "nor does a missing one")
+        self.forecasts.write_text(without)
+        self.assertEqual(merged_ids(), [kept])
+        self.assert_reconciles()
+
     def test_merge_refuses_a_non_list_researched(self):
         cycle = self.prepare()["funnel_cycle"]
         before = self.funnel.read_text()

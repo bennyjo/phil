@@ -42,7 +42,9 @@ record_forecast(), which adds a `researched` entry carrying the forecast_id
     hiding a FULL that skipped `prepare` (reconcile check 6 still sees it).
 `merge` keeps those entries: an agent `researched` list replaces the row's
 list, and every core-recorded entry whose forecast_id it does not name is
-appended back. `researched` must be a list of objects; merge refuses
+appended back, unless journal/forecasts.jsonl no longer holds that forecast
+(operator, 2026-12-16: a lost row left an entry nothing could remove).
+`researched` must be a list of objects; merge refuses
 anything else (a bare count used to replace the list).
 
 Usage:
@@ -63,6 +65,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FUNNEL = ROOT / "strategy" / "funnel.jsonl"
+FORECASTS = ROOT / "journal" / "forecasts.jsonl"
 WATCH_TRIGGERS = ROOT / "journal" / "watch-triggers.jsonl"
 
 OPENED_BY = "core/screen.py"
@@ -119,6 +122,17 @@ def _fid_text(researched):
     """Every forecast_id in a researched list, joined for substring lookup."""
     return " ".join(str(e.get("forecast_id")) for e in researched
                     if isinstance(e, dict) and e.get("forecast_id"))
+
+
+def _lost(entry):
+    """True only when every forecast row reads cleanly and none has this entry's
+    id. record writes the forecast before its entry, so a live one is never lost."""
+    try:
+        return entry.get("forecast_id") not in {
+            json.loads(line)["id"] for line in FORECASTS.read_text().splitlines()
+            if line.strip()}
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
 
 
 def _check_researched(value):
@@ -236,7 +250,7 @@ def update_row(cycle, fields, core=False):
         old = row.get("researched")
         kept = [e for e in (old if isinstance(old, list) else [])
                 if isinstance(e, dict) and e.get("recorded_by") == RECORDED_BY
-                and str(e.get("forecast_id")) not in named]
+                and str(e.get("forecast_id")) not in named and not _lost(e)]
         fields = {**fields, "researched": fields["researched"] + kept}
     row.update(fields)
     lines[i] = json.dumps(row)

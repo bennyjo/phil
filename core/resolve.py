@@ -11,8 +11,11 @@ market with no applicable outcome 50/50, each token redeeming for $0.50
 closed market whose settled prices are all 0.50 settles as void and a bet
 pays shares x 0.50. A market with no outcome prices at all settles as void
 with the stake returned; any other undecided prices leave the row open.
-Void forecasts are excluded from scoring. Rewrites both files in place
-(single writer, alongside ledger.py/forecast.py appends).
+Void forecasts are excluded from scoring.
+
+The fetches can take minutes and hold no lock. The settlements are then applied
+by row id to a fresh read of both files under the writers' lock (jsonl_store.py),
+so a row that ledger.py or forecast.py added or changed meanwhile survives.
 
 Usage: python3 core/resolve.py
 """
@@ -22,6 +25,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import jsonl_store  # noqa: E402
 import pmapi  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -35,10 +39,6 @@ def load_jsonl(path):
     if not path.exists():
         return []
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
-
-
-def dump_jsonl(path, rows):
-    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
 def _iso_z(value):
@@ -116,34 +116,27 @@ def main():
         return
     now = dt.datetime.now(dt.timezone.utc)
 
-    market_cache = {}
+    open_rows = [r for r in entries + forecasts if r["status"] == "open"]
+    markets = {}
+    for market_id in dict.fromkeys(r["market_id"] for r in open_rows):
+        try:
+            markets[market_id] = pmapi.gamma_market(market_id)
+        except RuntimeError as err:
+            print(f"resolve: fetch failed for {market_id}: {err}", file=sys.stderr)
+    fetched = {r["id"]: markets[r["market_id"]] for r in open_rows
+               if r["market_id"] in markets}
 
-    def get_market(market_id):
-        if market_id not in market_cache:
-            try:
-                market_cache[market_id] = pmapi.gamma_market(market_id)
-            except RuntimeError as err:
-                print(f"resolve: fetch failed for {market_id}: {err}", file=sys.stderr)
-                market_cache[market_id] = None
-        return market_cache[market_id]
+    def settle(rows):
+        return [r for r in rows if r["status"] == "open" and r["id"] in fetched
+                and settle_against_market(r, fetched[r["id"]], now)]
 
-    settled, fsettled = [], []
-    for e in entries:
-        if e["status"] != "open":
-            continue
-        m = get_market(e["market_id"])
-        if m is not None and settle_against_market(e, m, now):
-            settled.append(e)
-    for r in forecasts:
-        if r["status"] != "open":
-            continue
-        m = get_market(r["market_id"])
-        if m is not None and settle_against_market(r, m, now):
-            fsettled.append(r)
-
-    dump_jsonl(LEDGER, entries)
-    if forecasts:
-        dump_jsonl(FORECASTS, forecasts)
+    with jsonl_store.locked(LEDGER):
+        entries, forecasts = load_jsonl(LEDGER), load_jsonl(FORECASTS)
+        settled, fsettled = settle(entries), settle(forecasts)
+        if settled:
+            jsonl_store.replace_rows(LEDGER, entries)
+        if fsettled:
+            jsonl_store.replace_rows(FORECASTS, forecasts)
 
     for e in settled:
         print(f"{e['status'].upper():5} {e['pnl_usd']:+7.2f}  est={e['est_prob']:.2f} "

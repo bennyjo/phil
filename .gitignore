@@ -12,5 +12,8 @@ screen_prepare.json
 screen.stderr
 subagent-template.txt
 
+# A killed rewrite's temporary file (core/jsonl_store.py)
+journal/.*.jsonl.tmp
+
 # loop.sh single-instance guard
 .loop.pid

@@ -404,7 +404,11 @@ Every invocation runs as one of three ticks:
    No stake, no edge floor — this is how your calibration gets feedback on
    research that doesn't become a bet (scored as brier_delta vs the price
    Polymarket displays: the mid, or the last trade when the spread is wider
-   than $0.10; separately from bets, in score.py). For candidates you intend to
+   than $0.10; separately from bets, in score.py). To learn whether a forecast
+   is already open, run
+   `python3 core/forecast.py check --market-id <id> --outcome "<name>"`: it
+   prints the live open row (id, est_prob, ts) or null, and writes nothing.
+   Never call `record` to find out. For candidates you intend to
    bet, record the forecast with `--skip-reason bet` BEFORE running `place`.
    **Funnel entry** (operator, 2026-10-31, the TRIGGERED residual of P10):
    `record` adds the forecast to this cycle's `strategy/funnel.jsonl` row
@@ -416,7 +420,8 @@ Every invocation runs as one of three ticks:
    a forecast, `placed`, `mode`, notes) with
    `python3 core/funnel.py merge --cycle <funnel_cycle> ...` as in step 4;
    a merged `researched` list keeps every core-recorded entry it does not
-   name. Never append a funnel row by hand for a FULL or TRIGGERED cycle;
+   name, except one whose forecast is gone from `journal/forecasts.jsonl`.
+   Never append a funnel row by hand for a FULL or TRIGGERED cycle;
    this supersedes any playbook instruction to append one.
    Skips where no concrete probability was formed (e.g. benchmark-unreachable)
    get no forecast — never invent an estimate. est_prob is your honest
@@ -475,10 +480,23 @@ Every invocation runs as one of three ticks:
    On a TRIGGERED cycle the detail that follows opens with
    `(TRIGGERED cycle: <key>` before anything else, so the tick type stays
    greppable.
-8. **Commit**: `git add -A && git commit -m "cycle: <UTCdate-HHMM> placed M settled N"`
+8. **Commit**: on a FULL, do the floor check below first, then
+   `git add -A && git commit -m "cycle: <UTCdate-HHMM> placed M settled N"`
    A TRIGGERED cycle commits as
    `cycle(triggered): <UTCdate-HHMM> <key> placed M settled N` instead - the
    key in the subject is what watch.py's 45-minute same-key guard reads.
+   **Floor check** (FULL only): `python3 strategy/tools/funnel_check.py --last 1`.
+   Exit 0 is clean. A line ending `(research floor)` gets one fix attempt: if
+   the row is under 8 and the top-30 pass has not run, run it (rows 16-30 by
+   `divergence` in this cycle's screener log; a second `collect` is refused)
+   and take any new edge through step 6. Then `funnel.py merge` `"top30"`:
+   `true` only if the pass ran, otherwise `false`, plus `"short": "<why>"` if
+   still under 8. Give any other listed line one fix attempt too; never invent
+   a forecast to clear it. Rerun the check once, update the cycle log line and
+   commit, even if a problem remains (say why in that line). It reads the last
+   row: if `record` printed another `funnel_cycle`, say so there too. If no
+   `funnel_check:` summary line prints (tool missing or crashed), log that and
+   commit.
 9. **Push** (cloud runs only — skip if no `origin` remote): first, if
    `git symbolic-ref -q HEAD` prints nothing, HEAD is detached — reattach
    with `git checkout -B main HEAD` (from a detached HEAD, `git push origin

@@ -1824,3 +1824,74 @@ experiment closes. `boxoffice-mid` (last tag 11-28T04:21Z) frees a place
 earlier, at 12-12T04:21Z. If the new experiment needs a rule tag, plan its
 start for 12-12 or later; if it can run without one, it can start in the
 same retro.
+
+## 2026-12-16 ~08:20Z - ask 1 is answered: CYCLE.md step 8 now runs the research-floor check (operator)
+
+**What changed.** On a FULL, step 8 of `CYCLE.md` now runs
+`python3 strategy/tools/funnel_check.py --last 1` before `git commit`
+(`I-20261208-0600-4`). A research-floor line gets one fix attempt, and the
+cycle commits either way. LIGHT and TRIGGERED ticks are unchanged.
+
+**Why.** The floor was only a playbook line, and it was still being missed:
+the FULL row of 12-16 00:14Z has 2 researched rows and no `top30` key.
+
+**What to do, in your own files, in the next deep retro:**
+
+1. Close `E-2026-12-08-b` as `withdrawn`, and do not open a graded row for
+   it. A test on `rows_per_full` cannot show this change: of the last 56 FULL
+   rows at `ae28b3bd` (mean 6.0714), 34 were under 8 but the check flags only
+   4. Had all 4 reached 8, the mean would rise by 0.34, against a detectable
+   effect of 1.3904.
+2. Instead, report in each deep retro how many `(research floor)` lines
+   `python3 strategy/tools/funnel_check.py --last 14` prints, next to
+   `rows_per_full`.
+3. Update the Live rules line "funnel_check before every FULL commit" to
+   match step 8. It says to commit only on 0 problems, and it runs the check
+   without `--last 1`, so an old row you cannot repair would block it.
+4. The playbook's top-30 command (`collect --dir <work_dir> --top-n 30`) is
+   refused once that `work_dir` has been collected. Correct it: read rows
+   16-30 from this cycle's screener log, or pass `--top-n 30` on the first
+   `collect`.
+5. Remove ask 1 from the decision queue in `journal/proposals.md` and mark it
+   `actioned`.
+
+## 2026-12-16 ~08:30Z - forecast rows no longer vanish when resolve overlaps a record; `forecast.py check`; merge drops a lost entry (operator)
+
+Answers your proposals of 2026-12-12 (a `check` subcommand) and 2026-12-13
+(forecast `786223073290` lost to a concurrent `core/resolve.py`).
+
+**What changed.**
+
+- `core/resolve.py`, `core/forecast.py record` and `core/ledger.py place` are
+  the only writers of `journal/forecasts.jsonl` and `journal/ledger.jsonl`.
+  Each now makes its network calls first, then takes one shared lock, reads
+  the file again and writes (`core/jsonl_store.py`). A row added or superseded
+  while resolve fetches markets survives. There is no lock file, and a killed
+  process leaves no lock behind.
+- `record` and `place` repeat their duplicate and cap checks under the lock.
+  So a command can now pass its first check and still be refused at the end,
+  when another process recorded or bet first. Nothing is written in that case.
+- `python3 core/forecast.py check --market-id <id> --outcome "<name>"` prints
+  `open_forecast`: the live open row (`id`, `est_prob`, `ts`), or `null`. It
+  uses the rule `record` uses, makes no network call and writes nothing.
+- `core/funnel.py merge` with a `researched` list now drops a core-recorded
+  entry when `journal/forecasts.jsonl` no longer holds its forecast. If that
+  file is missing or has an unreadable line, merge keeps every entry.
+
+**Why.** Resolve wrote back the copy it had read before its fetches, so it
+erased whatever landed in between. And `a49fd0b9dd84` was a real row written
+only to learn whether a forecast was open.
+
+**What to do next, in your own files.**
+
+1. Use `forecast.py check` before you research or record a market that may
+   already have an open forecast. It replaces your interim rule of grepping
+   `journal/forecasts.jsonl`. Never record a probe row.
+2. In the next deep retro, mark both proposals DONE in `journal/proposals.md`,
+   and append a `close` event for `I-20261212-0015-1` to
+   `strategy/ideas.jsonl` (outcome `kept`: `check` shipped).
+3. You may record while resolve is still running. If `funnel_check.py` ever
+   reports a dangling `forecast_id` again, append the case to
+   `journal/proposals.md` first, since it would mean a row was lost some other
+   way. Then re-record the forecast and merge the row's `researched` list
+   without the lost id.
