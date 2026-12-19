@@ -3,7 +3,8 @@
 
 PROTECTED CORE — the trading agent must not edit files under core/.
 The agent CALLS this to bet; it cannot bypass the caps in config/protected.json
-because this is the only writer of journal/ledger.jsonl.
+because this is the only code that adds a row to journal/ledger.jsonl
+(resolve.py settles rows, under the same lock: jsonl_store.py).
 
 Fills are honest: a paper BUY walks the live CLOB asks for the chosen outcome
 token, cheapest first (crossing the spread, like a real taker order), and pays
@@ -27,6 +28,7 @@ import sys
 import uuid
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import jsonl_store  # noqa: E402
 import pmapi  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -103,7 +105,8 @@ def cmd_status(entries):
     }, indent=2))
 
 
-def cmd_place(args, entries):
+def check_position(args, entries):
+    """Exit unless the rows on file leave room for this bet."""
     open_pos = [e for e in entries if e["status"] == "open"]
     if len(open_pos) >= PROTECTED["max_open_positions"]:
         sys.exit(f"REJECTED: max_open_positions ({PROTECTED['max_open_positions']}) reached")
@@ -111,11 +114,15 @@ def cmd_place(args, entries):
         sys.exit(f"REJECTED: stake {args.stake} > max_stake_usd {PROTECTED['max_stake_usd']}")
     if args.stake > bankroll(entries):
         sys.exit("REJECTED: insufficient sim cash")
-    if not 0.0 < args.est_prob < 1.0:
-        sys.exit("REJECTED: est-prob must be in (0,1)")
     if any(e["market_id"] == args.market_id and e["outcome"] == args.outcome
            for e in open_pos):
         sys.exit("REJECTED: already have an open position on this market+outcome")
+
+
+def cmd_place(args, entries):
+    check_position(args, entries)
+    if not 0.0 < args.est_prob < 1.0:
+        sys.exit("REJECTED: est-prob must be in (0,1)")
 
     m = pmapi.gamma_market(args.market_id)
     if m.get("closed"):
@@ -176,8 +183,10 @@ def cmd_place(args, entries):
         "strategy_rev": args.strategy_rev,
         "status": "open",
     }
-    with LEDGER.open("a") as f:
-        f.write(json.dumps(entry) + "\n")
+    with jsonl_store.locked(LEDGER):
+        check_position(args, read_ledger())  # another bet may have landed since
+        with LEDGER.open("a") as f:
+            f.write(json.dumps(entry) + "\n")
     print(json.dumps({"placed": entry["id"], "filled_at": entry_price, "edge": entry["edge"],
                       "shares": entry["shares"], "fee_usd": entry["fee_usd"],
                       "question": entry["question"]}, indent=2))

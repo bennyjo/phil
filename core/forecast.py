@@ -2,7 +2,8 @@
 """Forecast ledger: score every researched estimate, not just bets.
 
 PROTECTED CORE — the trading agent must not edit files under core/.
-This is the only writer of journal/forecasts.jsonl (resolve.py settles rows).
+This is the only code that adds a row to journal/forecasts.jsonl (resolve.py
+settles rows, under the same lock: jsonl_store.py).
 Each record also adds the forecast to this cycle's strategy/funnel.jsonl row
 (core/funnel.py record_forecast; operator, 2026-10-31) and prints that row's
 `funnel_cycle`, so coverage no longer depends on the agent writing the row.
@@ -46,6 +47,9 @@ Usage:
             [--fit-score 4] [--note "..."] [--strategy-rev abc1234] \
             [--confirm-extreme] [--supersede] \
             [--rule half-gap-below-mid --raw-prob 0.70]
+  check:  python3 core/forecast.py check --market-id 123 --outcome Yes
+            read-only: prints the live open forecast `record` would refuse to
+            duplicate (id, est_prob, ts), or null when there is none
   status: python3 core/forecast.py status
 """
 import argparse
@@ -59,6 +63,7 @@ from collections import Counter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import funnel  # noqa: E402
+import jsonl_store  # noqa: E402
 import pmapi  # noqa: E402
 import score  # noqa: E402
 import screen  # noqa: E402
@@ -102,6 +107,21 @@ def cmd_status(rows):
         "by_skip_reason": dict(Counter(r.get("skip_reason") or "?" for r in rows)),
         "settled_wins": sum(1 for r in rows if r["status"] == "won"),
         "revised_away": sum(1 for r in rows if r.get("superseded_by")),
+    }, indent=2))
+
+
+def live_forecast(rows, market_id, outcome):
+    """The market+outcome's one live open row, or None."""
+    return next((r for r in rows
+                 if r["market_id"] == market_id and r["outcome"] == outcome
+                 and r["status"] == "open" and not r.get("superseded_by")), None)
+
+
+def cmd_check(args, rows):
+    live = live_forecast(rows, args.market_id, args.outcome)
+    print(json.dumps({
+        "market_id": args.market_id, "outcome": args.outcome,
+        "open_forecast": live and {k: live[k] for k in ("id", "est_prob", "ts")},
     }, indent=2))
 
 
@@ -152,22 +172,16 @@ def rule_state(args, rows):
         "rule_state": "bound" if bound else "shadow"}
 
 
-def cmd_record(args, rows):
-    if not 0.0 < args.est_prob < 1.0:
-        sys.exit("REJECTED: est-prob must be in (0,1)")
-    est, rule_fields = rule_state(args, rows)
-    live = [r for r in rows
-            if r["market_id"] == args.market_id and r["outcome"] == args.outcome
-            and r["status"] == "open" and not r.get("superseded_by")]
-    if live and not args.supersede:
+def superseded_row(args, rows, est):
+    """The live row this record replaces, None for a first one; exits on a refusal."""
+    old = live_forecast(rows, args.market_id, args.outcome)
+    if old and not args.supersede:
         sys.exit("REJECTED: already have an open forecast on this market+outcome "
                  "(a materially changed read may supersede it: --supersede)")
-    old = None
     if args.supersede:
-        if not live:
+        if not old:
             sys.exit("REJECTED: --supersede, but no live open forecast on this "
                      "market+outcome to supersede")
-        old = live[0]
         # round like ledger.py's edge field so an exactly-boundary revision
         # (0.33 - 0.28 = 0.049999...) does not float-drop below the gate
         if (round(abs(est - old["est_prob"]), 4) < MIN_REVISION_DELTA
@@ -176,6 +190,14 @@ def cmd_record(args, rows):
                      f"|delta est_prob| >= {MIN_REVISION_DELTA} "
                      f"(old {old['est_prob']}, new {est}) or a changed "
                      f"skip-reason (old {old.get('skip_reason')!r})")
+    return old
+
+
+def cmd_record(args, rows):
+    if not 0.0 < args.est_prob < 1.0:
+        sys.exit("REJECTED: est-prob must be in (0,1)")
+    est, rule_fields = rule_state(args, rows)
+    superseded_row(args, rows, est)  # refuse before the network calls
 
     m = pmapi.gamma_market(args.market_id)
     if m.get("closed"):
@@ -234,16 +256,19 @@ def cmd_record(args, rows):
         "strategy_rev": args.strategy_rev,
         "status": "open",
     }
-    if old is not None:
-        # The old row stays open so resolve.py still settles it (score.py
-        # grades it in the revised-away slice, not the headline stats).
-        row["supersedes"] = old["id"]
-        old["superseded_by"] = row["id"]
-        old["superseded_ts"] = row["ts"]
-        FORECASTS.write_text("".join(json.dumps(r) + "\n" for r in rows + [row]))
-    else:
-        with FORECASTS.open("a") as f:
-            f.write(json.dumps(row) + "\n")
+    with jsonl_store.locked(FORECASTS):
+        rows = read_forecasts()  # another writer may have run since
+        old = superseded_row(args, rows, est)
+        if old is not None:
+            # The old row stays open so resolve.py still settles it (score.py
+            # grades it in the revised-away slice, not the headline stats).
+            row["supersedes"] = old["id"]
+            old["superseded_by"] = row["id"]
+            old["superseded_ts"] = row["ts"]
+            jsonl_store.replace_rows(FORECASTS, rows + [row])
+        else:
+            with FORECASTS.open("a") as f:
+                f.write(json.dumps(row) + "\n")
     try:
         funnel_cycle = funnel.record_forecast(
             dt.datetime.now(dt.timezone.utc), screen.runner_id(),
@@ -299,12 +324,17 @@ def main():
     p.add_argument("--fit-score", type=int, default=None, help="playbook fit score 0-5")
     p.add_argument("--note", default="", help="one line of context (optional)")
     p.add_argument("--strategy-rev", default="", help="git rev of strategy/ used")
+    c = sub.add_parser("check", help="read-only: is a forecast already open here?")
+    c.add_argument("--market-id", required=True)
+    c.add_argument("--outcome", required=True, help="exact outcome name, e.g. Yes")
     sub.add_parser("status")
     args = ap.parse_args()
 
     rows = read_forecasts()
     if args.cmd == "status":
         cmd_status(rows)
+    elif args.cmd == "check":
+        cmd_check(args, rows)
     else:
         cmd_record(args, rows)
 
