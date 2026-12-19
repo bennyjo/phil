@@ -135,6 +135,17 @@ class Maths(unittest.TestCase):
                                  ("geopolitics-military", "politics/geopolitics")]:
             self.assertEqual(edge_board.family_of({"category": category}), family, category)
 
+    def test_fee_rates_pin_the_published_table(self):
+        # docs.polymarket.com/trading/fees, read 2026-12-19. Change on purpose only.
+        self.assertEqual({n: r for n, _p, r in edge_board.FAMILIES}, {
+            "say-the-word": 0.01, "social-count": 0.01, "sports-moneyline": 0.05,
+            "sports-line": 0.05, "econ-print": 0.01, "earnings": 0.01,
+            "commodities/fx/rates": 0.05, "crypto": 0.01, "equities": 0.05,
+            "politics/geopolitics": 0.01, "news": 0.01, "weather/quake": 0.01,
+            "ai/tech": 0.05, "box-office/awards": 0.01, "countable-metric": 0.01})
+        self.assertEqual(edge_board.OTHER_RATE, 0.05)
+        self.assertEqual(edge_board.fee_rate({"category": "trump-mention"}), 0.01)
+
     def test_verdicts_follow_the_definitions(self):
         def stat(lo, hi, est=None):
             return {"est": est if est is not None else (lo + hi) / 2, "lo": lo, "hi": hi}
