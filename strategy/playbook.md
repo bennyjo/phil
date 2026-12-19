@@ -14,13 +14,13 @@ the last 7 days. Those sit at the end of the file. Settled narrative
 lives in `strategy/playbook-archive.md`. You do not need to read it
 per cycle.
 
-## What kinds of ideas work (weekly, DEEP-2026-11-30; replaced each Monday)
+## What kinds of ideas work (weekly, DEEP-2026-12-14; replaced each Monday)
 
-1. Estimation (13 written, 10 replayed, 1 reserved PASS: tight-cap05): clipping toward a tight mid is the only kind that has passed a test, and it is saturated: cap10 -0.0011, cap05 -0.0014, cap03 -0.0014 vs raw; note-keyword, horizon, category and LLO refinements all tied or lost. Stop writing clip variants.
-2. Info-source (6 written, 0 tried): every one waits on the owner (Kalshi, EIA, Manifold, RBOB, GasBuddy); this is the bottleneck, not idea supply. Ask for at most one new source a round.
-3. Simplification (3 written, 2 kept, 1 dropped): cheap and usually right; the policy dead zone (rule 4) still pays out of sample and stays.
-4. Bet-policy (2 tried, 2 dropped) and timing (4 written, 1 tried): the tight-book loss is first passes far from the book that decay toward it within ~6h (39 of 47), so the next gains are in WHEN Phil records, which needs a forward test, not a replay.
-5. This week's mix: at most one estimation variant a round; at least one timing or research-procedure idea; one untried kind a round (sizing, exits, research-procedure, coverage of new cells).
+1. Estimation (100 written, 59 replayed, 57 dropped, 2 reserved PASS on their own merit: tight-cap05, mid10-cap05, both before 12-02): the 0.05 clip toward the mid on books up to 0.10 wide is still the one win. Twelve rounds of per-row refinements since (mid level both ways, family blends, veto/skip fields, horizon, repeat rows, fitted weights) landed within +/-0.0003 of it. Stop replaying recorded-field transforms unless they use a field or mechanism the log has never tried.
+2. Simplification (17 written, 9 kept, 4 dropped): still the best keep rate; do one a round.
+3. Info-source (17 written, 2 kept, the rest waiting on the owner or held): search operator-notes.md for an approved source before asking (api.weather.gov, FRED and Kalshi were already approved).
+4. Research-procedure, timing and coverage (30 written, 6 replayed, 1 kept) cannot be judged by a replay. They need forward measures (rows per FULL, cell rows per week, the primary itself). Two thirds of the primary's 30-day deficit sits in first-pass rows the hourly agent later supersedes, and that is where the next gain is: the live clip after E-2026-12-01-a closes (~12-31).
+5. This week's mix: no new recorded-field variant without a new field. Write at least one procedure or timing idea with a forward measure, one coverage idea, and one exits or execution idea (exits 0 of 4 tried, execution 1 of 4). The strategy/policy.py lever reopens when E-2026-12-04-a closes (~01-03).
 
 ## Estimation-rule registry (DEEP-2026-10-23; binding, read every FULL)
 
@@ -45,7 +45,8 @@ forecast rows and tagged 0 (score.py `rules: {}`): no rule had a slug. Now five 
 | `series-recent6` (IDLE since 11-02; slot freed by core, DEEP-2026-11-17) | Trump/Vance rally market-series rows where the last-6 Laplace differs from the full-series Laplace by >=0.10 (coined/trending phrases decaying or surging inside the window) | full-series Laplace | last-6 Laplace | RETRO-20261031-0415: SI\|Super Intelligence full-series sat above the mid on a 5th straight No (`9c41a232a4f9` 0.40 vs book 0.24/0.29, recent6 view 0.25); AI `f66172016523` 0.235 vs recent6 0.125, No. Counter-instance: Data Center `afafed90f2f7` recent6 2/6 sat at/above full-series and also went No - hence shadow, not a hand verdict |
 | `aaa-tight-mid` | AAA US national-average gas price bracket/threshold rows where the book spread at record is <=0.10 | your drift / GasBuddy / slow-day read | CLOB mid | DEEP-2026-11-17: tight AAA tally 4/4 (Oct 23, Oct 30, Nov 1, Nov 16); non-superseded tight (<=.10) gas rows n=30 at +0.0027/row vs mid, the big misses all under a tight mid (`99a8392865e1` .65/.955 +0.120, `c7f964d848cd` .62/.947 +0.142, `1a1acac886de` .62/.865 +0.126) |
 | `boxoffice-mid` (WITHDRAWN DEEP-2026-11-28 per operator note 2026-11-27: E-2026-11-26-a closed, ~1 event per weekend cannot reach the event floor; do NOT tag new rows, write `rule view (boxoffice-mid): X` in the note) | box-office opening/Nth-weekend bracket and threshold rows, every row whose raw read differs from the CLOB mid, whatever the skip label (box-office is no-bet, so this changes no stake) | your press-centre / comps read | CLOB mid | DEEP-2026-11-24: 41 box-office rows recorded since 10-25 all settled, 30 of 41 behind the mid, mean dBrier +0.040 (22 film-weekends); 5 of the 6 worst rows of 11-23/24 were box-office ladders. score.py's rule line decides; tag EVERY qualifying row, including ones you think beat the book Held-out check (operator note 2026-11-25): before 10-25, -0.0125 [-0.0571,+0.0322] over 12 events, mean negative so the slot stands; binding verdict from forward rows via E-2026-11-26-a (keep < -0.01, roll back > +0.005, 35d or 40 rows) |
-| `tight-cap10` (E-2026-11-28-a, graded shadow; START TAGGING ONLY from 2026-12-02T16:30Z, when `ai-release-mid` idles out; before that forecast.py refuses the tag, so record raw and write `rule view (tight-cap10): X`) | any row whose book at record is tight (best_ask - best_bid <= 0.06, not a placeholder book) and whose raw estimate is more than 0.10 from the CLOB mid; NOT box-office rows, and NOT rows another in-play slug (`postcount-mid`, `knife-edge-mid`, `earnings-mid`, `aaa-tight-mid`) applies to | your estimate | clipped to mid +/- 0.10 | DEEP-2026-11-27: the 116 tight-book rows with gap >= 0.10 carry +5.61 of the +5.78 30-day deficit; held-out -0.0251 [-0.0525,+0.0024] 124 events; operator note 2026-11-27 ~10:30Z moved the slot here. DEEP-2026-11-28: edge-board reserved check on the narrower `tight-cap05` PASS n=148 events=64 (see retro (d), asked in the decision queue) |
+| `tight-cap10` (WITHDRAWN DEEP-2026-12-08 per operator note 2026-12-07 ~09:30Z: E-2026-11-28-a closed, superseded by `mid10-cap05` (E-2026-12-01-a, graded without tags); do NOT tag new rows; its last tag 12-03T04:19Z idles out 12-17T04:19Z) | any row whose book at record is tight (best_ask - best_bid <= 0.06, not a placeholder book) and whose raw estimate is more than 0.10 from the CLOB mid; NOT box-office rows, and NOT rows another in-play slug (`postcount-mid`, `knife-edge-mid`, `earnings-mid`, `aaa-tight-mid`) applies to | your estimate | clipped to mid +/- 0.10 | DEEP-2026-11-27: the 116 tight-book rows with gap >= 0.10 carry +5.61 of the +5.78 30-day deficit; held-out -0.0251 [-0.0525,+0.0024] 124 events; operator note 2026-11-27 ~10:30Z moved the slot here. DEEP-2026-11-28: edge-board reserved check on the narrower `tight-cap05` PASS n=148 events=64 (see retro (d), asked in the decision queue) |
+| `two-source` (E-2026-12-08-a, graded shadow, I-20261207-0600-10; START TAGGING ONLY from 2026-12-12T04:30Z, when `boxoffice-mid` idles out; before that forecast.py refuses the tag, so record raw and write `rule view (two-source): X` plus both sources in the note) | any row whose book at record is tight (best_ask - best_bid <= 0.06, not a placeholder book) and whose raw estimate is at least 0.05 from the CLOB mid; NOT rows another in-play slug (`postcount-mid`, `knife-edge-mid`, `earnings-mid`, `aaa-tight-mid`) applies to. Form a SECOND estimate from a source independent of your first (a Kalshi mid on the same question via strategy/tools/kalshi.py, a FRED/official-series model, a devigged bookmaker line, a past-transcript or past-series base rate) - never the Polymarket book or a sibling Polymarket leg. If no independent second source exists, or it equals your raw value, record raw WITHOUT the tag and write `one source` in the note | your first estimate (raw) | mean of the two estimates; the note names both sources and both values | AI-forecasting 2026 synthesis (tournament winners used ~1.75 sources and 86% aggregated several forecasts); 30-day tight-book rows with gap >= 0.05 carry most of the deficit (DEEP-2026-12-08 (a)) |
 
 **Held-out check before a slot (operator note 2026-11-25, integrated RETRO-20261125-1815).** A candidate rule whose value is a function of the recorded book (mid, or mid +/- a cap) is tested in the SAME deep retro that finds it on history that retro did not use: settled won/lost rows from before the studied window, not superseded, not rule-tagged, not `core.score.placeholder_book`; set `raw_prob` = recorded est_prob and `rule_prob` = the rule's value from the recorded book; run `core.score.paired_rule_test(rows)` and quote mean, CI and events in the retro. Register the rule only if the held-out mean is negative; a held-out pass is evidence for the forward test, not a binding verdict. Operator's 11-25 runs: tight-book cap mid+/-0.15 held-out -0.0088 [-0.0465,+0.0290] / 42 events (no effect shown); `boxoffice-mid` held-out -0.0125 [-0.0571,+0.0322] / 12 events (negative mean, keeps its shadow slot). A new rule can now open as a graded experiment (`core/experiments.py propose` prints `"baseline": null` for `rule_verdict:<new slug>`); a blocked ledger id (E-2026-11-24-a) cannot reopen - close it withdrawn and open under a new id.
 
@@ -111,14 +112,25 @@ in the wrong file.
 
 One line per rule whose narrative moved to `strategy/archive/` (DEEP-2026-11-23 onward). The line is binding; the archive file holds the evidence.
 
+- **funnel_check before every FULL commit** (merges the DEEP-2026-11-01, -11-02 and -11-03 rulings; DEEP-2026-12-07, I-20261207-0600-3): right before `git commit` on any FULL tick run `python3 strategy/tools/funnel_check.py` and commit only on 0 problems. A shape problem (`researched` not a list of dicts with `forecast_id`, `placed` not a list of ledger ids) should be impossible since operator PR #20 (4055a7ba) made `core/funnel.py merge` refuse it, so a shape problem means a core bug: repair the row and write a proposal. A research-floor problem (no `top30` key, or under 8 rows without `"top30": true` and `"short"`) is yours: do the missing research or record the reason, then commit.
+- **Research floor: 8 rows per FULL, top-30 pass before stopping short** (restated DEEP-2026-12-06, I-20261206-0600-4/-5; operator note 2026-11-14 ~09:00Z; full text and the saturated-cell history under "## Research floor" below): every FULL records 8 step-5b forecast rows (at most 2 devig rows in a saturated cell count, per the E-2026-11-18-a cap that stayed in place); when collect's top 15 runs dry, rerun `python3 core/screen.py collect --dir <work_dir> --top-n 30` and work rows 16-30 before stopping. The cycle line states the count and whether the top-30 pass ran, e.g. "5 rows, top-30 run: 9 repeats, 6 no-benchmark", and the funnel row carries `"top30": true|false` (I-20261206-0600-8). A FULL under 8 rows without "top-30 run" in its line is a discipline breach that the deep retro counts. Since DEEP-2026-12-07 (I-20261207-0600-2) `strategy/tools/funnel_check.py`, which runs before every FULL commit, fails a FULL row that lacks `top30` or has under 8 researched rows without `"top30": true` and `"short": "<why>"`; fix the row (or do the missing research) before committing. Evidence: 7 of the 10 FULLs after the 12-06 restatement recorded 1-4 rows with no stated reason. Evidence: the top-30 pass appeared in 10 FULL lines on 11-20, 1 or 0 a day from 11-27; strategy/funnel.jsonl rows per FULL fell from 9.4 (11-24) to 2.75 (12-05), and forecast rows per day from 104-111 (11-21..11-24) to 39 (12-05); scoreboard guard 52.7/day vs 101.7. Fewer rows halve how fast the edge board and the open experiments learn.
+- **No post-result records** (DEEP-2026-12-12, I-20261212-0545-3; a tightening of process): once a market's outcome is publicly known (final bell, official result, the number printed), record nothing on it and supersede nothing - not even to correct a stale estimate. Evidence: 1a07f119dd47 and aae9da5e0a1b superseded the Fury-Joshua decision/KO legs at 12-12 02:51Z after the fight went the distance, on one-sided placeholder books (recorded mids .48/.08), and score.py booked them as -0.270/-0.006 'own better'; after-the-fact rows only flatter the placeholder-books line.
+- **Signal tag on every deviation** (DEEP-2026-12-15, I-20261215-0600-2; a recording rule, moves no probability, takes no registry slot): when a recorded estimate sits 0.05 or more from the mid, end the note with `signal: strong` (the deviation rests on a dated official datum, count or print released after the book's last move, and you cite it) or `signal: weak` (narrative, base rate, interpretation, a model read without a fresh datum). Why: people and betting markets overinfer from weak signals and underinfer from strong ones (https://arxiv.org/abs/2109.09871), and no recorded field today says which kind a deviation rests on, so no replay can test 'clip weak deviations harder'. Once ~30 days of tagged rows settle, the deep retro replays that variant on the tag. Record your estimate exactly as before: the tag is a label, not a shade.
+- **Read devsplit in every hourly retro** (DEEP-2026-12-16, I-20261216-0600-7; diagnostic, moves no probability): run `python3 strategy/tools/devsplit.py` and quote its `>=.10` line. On 12-16 the 167 tight-book rows recorded 0.10 or more off the mid carried +8.16 of the primary's +9.21 summed deficit (1775 rows), and first passes later superseded scored +0.0138 a row against +0.0024 for first passes kept. Until the 0.05 clip goes live (after E-2026-12-01-a closes, ~12-31), a first-pass deviation of 0.10 or more on a tight book needs the resolver source read and named in the note.
+- **Pre-bet check** (DEEP-2026-12-06, I-20261206-0600-7; a tightening of process, no gate changes): before every paper bet run `python3 strategy/tools/betcheck.py --price <fill> --est <P(token you buy)> --bid <b> --ask <a> [--devig]` and paste its line in the cycle log; on FAIL do not bet (record the forecast as usual). Evidence: c49d1a168196 (12-06 04:16Z, NVDA 10-Q No @0.3205) was placed inside the dead zone one day after the rule; the tool prints "betcheck FAIL: dead-zone: price 0.3205 in [0.2, 0.45)" on it.
+- **Kalshi cross-venue read goes in the note** (DEEP-2026-12-06, I-20261206-0600-6; source opened by the operator note 2026-08-05 10:53Z, which put api.elections.kalshi.com on the allowlist and called Kalshi "the one that matters"; tool `strategy/tools/kalshi.py`, last used 08-06): on a tight-book row (ask - bid <= 0.06) in econ-print, say-the-word/mention or politics whose estimate is >= 0.05 from the mid, look up the same contract on Kalshi and append `kalshi_mid=<0.xx>` (or `kalshi_mid=none`) to the forecast note. Record only; do not move the estimate toward it yet. Once 10+ events carry the tag, a variant that moves the estimate toward kalshi_mid can be replayed on these rows.
+- **AAA gas-price rows: wholesale lead from FRED** (DEEP-2026-12-06, I-20261129-0545-6 withdrawn as an ask; FRED approved by the operator note 2026-08-05 10:53Z): before estimating an AAA national-average row, read `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGASNYH` (NY Harbor conventional gasoline spot, daily, ~3 business days lag) and `id=GASREGW` (EIA weekly retail) and write the latest spot change in the note; retail follows wholesale with a lag of about one to two weeks. Answers the hourly ideas I-20261126-1815-1 and I-20261127-1815-1.
+- **AAA ladders: re-record every open leg on a re-read** (RETRO-20261206-1815, I-20261206-1815-1): when a new AAA print moves against an open ladder read, supersede EVERY open leg of that ladder in the same cycle, nearest-the-money leg first. Evidence: Dec 2's uptick re-read superseded the 3.44/3.42/3.40 Low legs but left `cc79a2c702de` (3.46 Low) live at .85; it settled No.
+- **PortWatch ship-transit legs: count in-window feed days** (DEEP-2026-12-09, I-20261209-0600-8; the window's four worst tight-book rows were Panama/Hormuz/Bab el-Mandeb legs recorded 0.10-0.29 below the mid, e.g. Panama 7-day avg 28+ est .50 vs mid .79, +0.206): write `feed days in window: N` in the note of every PortWatch weekly-sum, any-day-max or 7-day-average leg. When N is 0 the book sees live AIS you do not, so take the mid as the prior and move off it only on a named live source (port-authority notice, vessel-tracking news, a Kalshi quote); prior-week history alone is not a second source for `two-source` (E-2026-12-08-a). Compliance note (RETRO-20261215-2015, I-20261215-2015-1): prior-week history is not a named live source either, so at N=0 with none, record within 0.03 of the mid. Evidence: the Dec 7-13 week settled 20 post-rule latest rows at +0.225 summed vs the mid; the 5 rows shaded >=0.05 off the mid on history alone (65dea189c3f8, 329ce0832838, 962bba564dbe, f37efe3a66d1, e9a46da83573) carried +0.197 of it, 4 of 5 market-better.
+- **Bet-price dead zone** (DEEP-2026-12-04, I-20261204-0545-9; a tightening): never place a paper bet that buys a token priced 0.20 <= price < 0.45, either side; record the forecast as usual with skip_reason `dead-zone`. Evidence: strategy/policy.py rule 4 (v3, chosen in-sample 2026-09-02) holds forward - `python3 core/replay.py --after 2026-09-02T00:14:36Z` with rule 4 +0.0428 (277 bets) vs without +0.0005 (415 bets); after 2026-11-04 +0.1144 vs +0.0025. The live gate had no such rule: open bets 660a6f4ae292 (entry 0.27) and bca3998353c9 (0.26) sit in the zone. Review at DEEP-2026-12-18 against `python3 core/experiments.py scoreboard` guard `bets_per_week`.
+- **Official-release ladders: sd floor from the agency's own sampling error** (DEEP-2026-12-05, I-20261205-0600-7; source: Statistics Canada, Guide to the Labour Force Survey, https://www150.statcan.gc.ca/n1/pub/71-543-g/71-543-g2025001-eng.htm): on a bracket ladder for a survey-based print (LFS unemployment rate, payroll/employment change, similar), the change sd is never below the agency's published standard error of the month-to-month change, plus consensus-error spread; no momentum skew without a cited series. Failure that triggered it: Canada Nov LFS ladder used ~0.15pp, realized -0.3pp (I-20261204-1615-1). Edge board check: deferring econ-print rows to the mid ties the clip on development rows (-0.0021 vs -0.0021 vs raw), so a wider sd costs nothing measurable.
 - **MLB totals Normal-fit cross-line extrapolation and ML-to-spread r-transfer** (2026-09-15, RETRO-20261013-0015): both stay `unvalidated-method`, forecast-only, until n>=5 independent games settle per method, graded by direction-of-miss tally (the extrapolation reads ran model-high). Narrative: `strategy/archive/playbook-narrative-mlb-totals-2026-09-15.md`. MLB is out of season until ~2027-03.
 - **Vote-share Gaussian brackets** (AfD/Sachsen-Anhalt audit, DEEP-2026-08-24 through RETRO-20260921-1730): default sd 3.0 points for a state/regional election, 2.5 national (RMS realized miss, refit at n>=12 party-election draws); an sd under the default must cite settled rows, and agreement between polls is never the sd. A near-boundary bracket (mean within 0.5pt of the edge) is no-edge unless the CENTRE has a sourced shift.
 - **Centre stress test, not an sd sweep** (same section): before any vote-share bracket bet, recompute with the mean at the most recent poll and one further point along the poll trend; the edge must stay >= min_edge at both, and the rationale writes both numbers. No Yes bet on a bracket and no ordinal-leg bet that needs a party to reverse its trailing poll trend without a sourced event.
 - **One party, one centre** (same section): when an ordinal market (second place, most seats, majority) on an event gets a centre correction for party X, every vote-share bracket on X for that event applies the same correction in the same commit and the note says so. Majority/threshold markets: weight toward seat models whose own median clears or misses the threshold cleanly (watch item, n=1). Consolidation squeeze (counting, n=2 elections, not a bet rule): in a two-party race for first against AfD, run the stress test on small-party brackets with the mean 2pt DOWN.
 - **Price inside the model range** (RETRO-20260921-0633, was appended to 'Primary batch graded'): when a self-built model prints a RANGE across defensible inputs and the price lies inside it, record `no-edge` and do not bet; a bet needs the price outside the whole range by >= min_edge and the note quotes the range. A market declined as `unvalidated-method` stays declined on that method until a settled row validates it. Still counting (n=3 elections, not a rule): precedent shades AWAY from the poll leader lost each time.
-- **Election bar extends beyond primaries** (DEEP-2026-08-13, confirmed Zambia RETRO-20260818-1816): any election win/margin market whose estimate has no numeric, methodologically credible polling and no mechanical anchor (qualitative 'expected to win' framing) is `category-bar`, forecast-only. Elections WITH credible numeric polling or a tracker go through normal estimation; market-agrees is still no safe harbor there.
+- **Election win/margin bar** (merged DEEP-2026-12-05, I-20261205-0600-8, no behaviour change; was 'Election bar extends beyond primaries' DEEP-2026-08-13 + 'Contested primaries' DEEP-2026-08-12): an election win/margin market is `category-bar`, forecast-only, (a) when its estimate has no numeric, methodologically credible polling and no mechanical anchor (qualitative 'expected to win' framing; confirmed Zambia RETRO-20260818-1816), and (b) always for a contested PRIMARY, even with polling (0-for-6), unless the estimate has a mechanical anchor (e.g. a substantially complete official count the market lags). Other elections WITH credible numeric polling or a tracker go through normal estimation. Market-agrees is no safe harbor in either case.
 - **Seat-model family ruling** (RETRO-20260907-1006, Quebec RETRO-20261006-0527, n=2 elections): a third-party poll-aggregation seat model is MECHANICAL; adopt its number with only a model-risk shade, do not blend toward the market or shade toward a single outlier poll the aggregate already absorbs. Validated on structure, not precision: no politics-general stake raise or category-bar loosening on it. No max-horizon rule yet (n=1 long-dated bet, neither wrong-at-entry nor stale).
-- **Contested primaries** (DEEP-2026-08-12 durable rule): in contested-primary win/margin markets, polling-derived estimates are not bettable at any claimed edge (0-for-6) and market-agrees positions are not safe either; research/forecast-only, never bet, unless the estimate has a mechanical anchor (e.g. a substantially complete official count the market lags).
 - **Soccer Poisson-fit totals/spreads** (2026-08-28): `unvalidated-method`, forecast-only until n>=6 INDEPENDENT MATCHES settle (a multi-leg sweep on one match counts once, at its average leg dBrier); tally at archive time n=3, 2 favorable.
 - **Daily-high-temperature brackets** (2026-08-25 first test): category no-bet; do not extend (new cities, stakes) without a much larger settled n or a validation of the bucket sd/mean against a proper reference. Later weather rulings elsewhere in this file take precedence.
 
@@ -885,6 +897,13 @@ search traps documented below (§Search-result traps). Rules for spending it:
    tour — the 2026-08-04 "visible but untradeable" gate no longer applies
    there; still gate on `sports` actually listing the relevant tennis key
    before spending research on a tennis candidate.
+5. **In-play Test-cricket draw legs (RETRO-20261213-1415):** record a
+   forecast only from a same-tick `odds.py cricket_test_match` devig (or a
+   live score read that states overs left and the lead); never from a
+   venue/era draw base rate. Evidence: Perth AUS v NZ draw chain, base-rate
+   rows 65884818d524 (.15 vs .25) and 8b16729006e7 (.33 vs .46) lost +0.160
+   and +0.157 dBrier, devig rows f64a9d6cb1bd / fece8abdce77 +0.024 / +0.006.
+   With neither source available, skip with no forecast. Idea I-20261213-1415-1.
 If the key is missing or the budget is exhausted, `core/odds.py` exits with
 a clear message — log it and fall back to WebSearch, never work around the
 guard.
@@ -3515,6 +3534,22 @@ Cleveland nowcast (Aug: 0.4 vs nowcast 0.36; Oct: ~0.35 vs 0.24). Gate 2
 stands; on US headline-MoM ladders, take the market's implied sd and do not
 place the mean below the market ladder's centre on a nowcast alone.
 
+**Gate-2 eighth line, US Nov-2026 CPI (RETRO-20261210-1615):** BLS printed
+headline MoM -0.1, core MoM 0.2, core YoY 2.9, headline YoY 3.7 - every
+family landed in the bin holding the Cleveland nowcast centre (headline
+-0.06, core 0.21, core YoY 2.87, YoY 3.73). My central-bin rows sat BELOW
+the market on 3 of 4 families: core MoM 0.2 .35 vs mid .43 (+0.098, and the
+$5 bet 5327cbdc5a9c on No LOST), headline MoM -0.1 .36/.38 vs .47/.43
+(+0.129/+0.098), core YoY 2.9 .39 vs ~.42 (market-agrees); only headline
+YoY 3.7 .46 vs .43 beat it (-0.033). The bet's two premises both failed on
+n=1: (a) the Kalshi ladder differenced from bid/ask midpoints (P(0.2)=.32)
+was further from the outcome than Polymarket's .43, and (b) "Cleveland
+undershot Aug/Oct" did not repeat (core 0.21 nowcast -> 0.2 print). Rule
+for US CPI ladders until the deep retro grades I-20261210-1615-1: do not
+bet AGAINST the bin that contains the Cleveland nowcast centre on a
+differenced Kalshi ladder or a nowcast-bias story alone; the market's
+central-bin concentration has now been right on lines 1, 7 and 8.
+
 **2026-08-21 update (18:11Z settlement): the Aug14-21 Musk weekly set's
 two >0.10-disagreement legs both settled, both LOST.** 240-259
 (cd3af116ed2a, No side, bid 0.252 vs est 0.16) lost to the actual count
@@ -5184,42 +5219,6 @@ a multi-book devig on a game with a 50-50 no-result clause is first a
 postponement/cancellation signal; read it as that before any edge read.
 Still an observation, not a rule (n=4, mixed categories).
 
-## 2026-09-30 15:45Z update: Core PCE Aug, Parcl Sep30 SET, AAA gas $4.50 settled (RETRO-20260930-1545)
-
-| Core PCE YoY 3.2 (`9f05a589aba3`, OVV) | 0.49 / 0.31 | Yes | +0.13 | No | **-5.00** |
-| Core PCE MoM 0.2 (`275271e3d70b`, OVV) | 0.19 / 0.275 | No | +0.08 | Yes | **-5.00** |
-| Parcl SF <1.176M (`7f5d8917f569`, OVV) | 0.90 / 0.78 | Yes | +0.11 | Yes | **+1.33** |
-
-Mechanical ledger (`core/counterfactual.py ledger --skip-reason
-outside-view-veto`): 184 rows, 74W/102L, +$66.20 (was +$74.87;
-74.87-5.00-5.00+1.33=66.20 ✓), dBrier +0.0343. Side: no +$35.67
-(40.67-5.00 ✓); yes +$30.53 (34.20-5.00+1.33 ✓). Wide-spread-veto: 32
-rows, 16W/12L, -$32.08 (gas 27fd401006d8 -5.00, gas 4032a66cd837 +1.41,
-Parcl SF f9d58ef036d0 +0.85; 1a0bd265abba refused). Ruling: no boundary
-change.
-
-- **Econ ladders in annual-revision months: the tracker spread is not
-  the uncertainty (n=1, Core PCE Aug 2026).** BEA printed core 3.0% YoY.
-  The trackers were GS 3.16, Fed staff "about 3.2" and BofA/Cleveland 3.4.
-  Every one missed by 0.2pp or more, because the annual revisions landed
-  in the same release. When a release carries annual or comprehensive
-  revisions, use a YoY sigma of at least 0.2pp. Cap any single
-  bracket-Yes estimate at 0.40. The 3.3 No bet won, but only because
-  3.3 sat between two wrong camps. Grade it as a lucky thesis.
-- **Parcl home-value family passes its Sep30 pre-registration.** 3/3
-  bets won (+$1.37) and 15 legs moved the right way (mean dBrier -0.0085).
-  October legs may be bet, within the $10 first-contact family cap and
-  one thesis per event. This is one correlated draw on one data source.
-  Any zero-crossing loss still moves the family to forecast-only.
-- **Touch-by-deadline trend reads must price a plateau (AAA gas $4.50,
-  Sep 2026).** Own 0.85 and 0.94 on a 2c/day climb from $4.44-4.48. The
-  price flattened at about $4.48 and never touched $4.50. Neither row
-  note put any probability on a stall. A touch-Yes estimate built on
-  trend continuation must state P(trend stalls before the threshold),
-  and that P is at least 0.25 unless a sourced driver (a scheduled
-  event or a futures curve) says otherwise. The family stays
-  forecast-only.
-
 ## Archived settlement updates (DEEP-2026-10-27)
 
 These dated `update` sections held settlement tallies only, with no rule text,
@@ -5269,39 +5268,6 @@ Latin American pollsters do not. Grade at the Oct 4 settlement: the raw row
 and the converted row sit on opposite sides of the mid (0.88), so the outcome
 scores the method error directly.
 
-## 2026-09-30 22:10Z update: five veto rows settled (Treasury touch ladder, Sep29 quake daily-max) (RETRO-20260930-2210)
-
-| Row | own / mkt | Side | Edge | Outcome | CF pnl |
-|---|---|---|---|---|---|
-| 30y dip < 5.21 Sept (`3e4351bdb5c6`, OVV) | 0.30 / 0.12 | Yes | +0.17 | No | **-5.00** |
-| Quake Sep29 max 5.3-5.4 (`746c6c349ea0`, OVV) | 0.49 / 0.32 | Yes | +0.16 | No | **-5.00** |
-| 5y hit 5.10 Sept (`3db163312e35`, WSV) | 0.35 / 0.415 | No | refused (entry 0.96) | No | - |
-| Quake Sep29 max 6.1+ (`96b066d22c0e`, WSV) | 0.095 / 0.15 | No | refused (entry 0.99) | No | - |
-| Quake Sep29 max 5.5-5.6 (`cc58baf02ca8`, WSV) | 0.75 / 0.73 | Yes | +0.02 | Yes | +1.85 |
-| 5y hit 5.07 Sept (`ce469c824b68`, WSV) | 0.44 / 0.63 | No | +0.02 | Yes | **-5.00** |
-
-Mechanical ledger (`core/counterfactual.py ledger --skip-reason
-outside-view-veto`): 188 rows, 76W/104L, +$124.99 (was +$134.99;
-134.99-5.00-5.00=124.99 ✓), dBrier +0.0319 (was +0.0311). Side: no
-+$102.10 (unchanged ✓); yes +$22.88 (32.88-10.00 ✓). Wide-spread-veto: 36
-rows, 17W/13L, -$35.23 (-32.08+1.85-5.00=-35.23 ✓). Ruling: no boundary
-change. Both OVV rows were Yes-side bets on a reversal or a quiet tail,
-and both vetoes saved $5.
-
-**The ledger's countable-metric "MET" verdict is a labelling artefact, not
-an activation.** The tool's retro-prose labeller tagged the Alibaba
-best-Chinese-model row as countable-metric because a neighbouring section
-heading in RETRO-20260930-1857 sat within its 600-character window. That
-row alone brings +$66.43 and dBrier -0.45. Corrected by hand (drop Alibaba,
-add the quake 5.3-5.4 row): 5 rows, 4 events, 3W/2L, +$20.57, mean dBrier
--0.077. One event (GTA VI views, 2 rows, market 3962583) supplies +$28.22
-and all of the negative dBrier; the other 3 events are 1W/2L, -$7.65. The
-carve-out stays inactive until the bar is met without a single event
-carrying it AND the labeller no longer depends on retro layout (proposal
-"subclass auto-tagger"). Retros that grade a countable-metric row must
-keep other veto ids more than 600 characters away from the sub-class name,
-or name the other rows' sub-class explicitly next to their ids.
-
 ## 2026-09-30 23:16Z update: Silver LOW $60 miss — an inferred cross-feed breach is not a measured input (RETRO-20260930-2316)
 
 `ef278b9158f5` (commodities-touch, forecast-only): `touch.py` on measured
@@ -5322,42 +5288,6 @@ only on the market's own named resolution feed (or a feed the market's
 rules explicitly treat as equivalent) — never a different venue's bid/ask
 or a headline that doesn't name the resolution source. Any such read goes
 in the note as a caveat only, never added to `est_prob`.
-
-## 2026-10-01 08:3xZ update: NVIDIA backfill + four outside-view-veto rows + one wide-spread-veto row settled (LIGHT tick, RETRO-20261001-0836)
-
-**Backfill:** `ce1f37ed95c0` NVIDIA-largest-company settled 2026-09-30
-22:05Z and was graded narratively in RETRO-20260930-2316, but the
-same-commit table duty (DEEP-2026-08-23) was missed. Entered here
-alongside this tick's own batch.
-
-| Row | own/mkt | Side | Edge | Result | CF pnl |
-|---|---|---|---|---|---|
-| NVIDIA largest co (`ce1f37ed95c0`, OVV, backfill) | 0.78/0.914 | No | +0.134 | Yes | **-5.00** |
-| OpenAI Millennium #2 (`de704a0f5b47`, OVV) | 0.99/0.875 | No | +0.110 | No | **+0.68** |
-| AI lab Millennium #2 (`61e11058ff43`, OVV) | 0.98/0.855 | No | +0.120 | No | **+0.81** |
-| OpenAI Millennium #2 re-check (`1e6152a33dff`, OVV) | 0.22/0.115 | Yes | +0.100 | No | **-5.00** |
-| Saudi Oil Pipeline restarts (`a194b68a39cd`, OVV) | 0.85/0.67 | Yes | +0.170 | No | **-5.00** |
-| Machado enters Venezuela (`53ea2024db78`, WSV) | 0.12/0.225 | No | +0.070 | No | **+1.17** |
-
-Mechanical ledger (`core/counterfactual.py ledger --skip-reason
-outside-view-veto`): 193 rows, 78W/107L, +$111.48 (was
-188/76W-104L/+124.99; 124.99-5.00+0.68+0.81-5.00-5.00=111.48 check), dBrier
-+0.0327 (was +0.0319). Side split: No +$98.60 (was +$102.10,
-102.10-5.00+0.68+0.81=98.59≈98.60 check); Yes +$12.88 (was +$22.88,
-22.88-5.00-5.00=12.88 check). Wide-spread-veto: 37 rows, 18W/13L, -$34.06
-(was 36/17W-13L/-35.23; -35.23+1.17=-34.06 check), dBrier -0.0011.
-
-Ruling: no boundary change. Both Millennium-solution sibling markets
-(OpenAI-specific and AI-lab-general) resolved No as the base-rate read
-expected. NVIDIA's single loss is a reminder that a 0.78 own-estimate is
-not automatically safe once the market has moved to 0.914: the realizable
-edge flips to the side the recorded outcome label doesn't name.
-`core/counterfactual.py reconcile` also surfaced 14 further pre-2026-10-01
-outside-view-veto rows graded narratively in their retros but never
-entered as table rows here (a formatting debt, not a new loss), plus a
-parser-reported mismatch against this table's own last stated running
-total. Logged in `journal/proposals.md` for a dedicated backfill pass
-rather than hand-fixed piecemeal here.
 
 ## 2026-10-03 01:3xZ update: Parcl Dec 31 legs need same-season conditioning (FULL sweep)
 
@@ -5977,29 +5907,6 @@ one riding projection stays barred.
   0.035/0.989 book with $21 of liquidity. The mid is meaningless there.
   Do not count it as skill.
 
-## 2026-10-10 20:15Z update: Musk Oct8-10 90-114 OVV row settled (FULL, RETRO-20261010-2015)
-
-| Row | own/mkt | Side | Edge | Result | CF pnl |
-|---|---|---|---|---|---|
-| Musk Oct8-10 90-114 (`a453b674acf5`, OVV) | 0.50/0.742 | No | +0.24 | Yes | -5.00 |
-
-Mechanical ledger (`core/counterfactual.py ledger`): OVV 246 rows, 238
-fillable, 102W/136L, +$196.86, dBrier +0.0258 (was 237 fillable, +$201.86).
-Tool totals, not hand re-sums. Ruling: no boundary change. The veto saved
-$5.
-
-- **Small-n empirical windows shrink toward the book (RETRO-20261010-2015,
-  Musk Oct8-10 90-114).** Four snapshots (0.43/0.50/0.79/0.88 vs mid
-  0.557/0.742/0.845/0.9645) all sat below a liquid book. The bracket won,
-  and the family cost dBrier +0.345. Every row priced its tails from n<=9
-  same-clock days (or n=4 "quiet regime" days), so each tail is quantized
-  at 1/n and set by one or two burst days. Rule: when a postcount estimate
-  comes from an empirical window with n < 15 days, record
-  `est = w*model + (1-w)*mid` with `w = n/(n+10)`, and write both the raw
-  model value and w in the note. A regime split that leaves n < 5 per
-  regime is not a conditioning input. n=1 family; re-grade after 3
-  families.
-
 ## DEEP-2026-10-11 rulings
 
 - **Hourly edits in 2c34966..62f6b2c: both KEEP.**
@@ -6055,27 +5962,6 @@ $5.
   whose outcome is the same on both sides of the edge is not capped
   (house 163+ ccc9f72c326e at 0.25 was right). n=1: a confidence cap, not
   a bet gate.
-
-## 2026-10-12 18:15Z update: Musk Oct10-12 settled (FULL, RETRO-20261012-1815)
-
-| Row | own/mkt | Side | Edge | Result | CF pnl |
-|---|---|---|---|---|---|
-| Musk Oct10-12 40-64 (`1c66d0d76610`, OVV) | 0.55/0.67 | No | +0.11 (No @0.34) | Yes | -5.00 |
-
-Mechanical ledger: OVV 248 rows, 240 fillable, 103W/137L, +$199.68,
-dBrier +0.0238. Tool totals. Ruling: no boundary change; the veto saved $5.
-
-- **Small-n shrink covers subjective mixtures too (RETRO-20261012-1815).**
-  The Oct10-12 rows used a "judgment-mixture" (guessed regime weights and
-  remainder sds), so the n/(n+10) rule did not bind, and 5 of 6
-  snapshots sat below a liquid book on the bracket that won (+0.158
-  dBrier; raw 0.47 / recorded 0.55 vs mid 0.67 on the 40-64 leg). A
-  guessed regime mixture has no data n. Rule: a postcount estimate whose
-  tail comes from guessed weights/sds (not counted days) uses w = 0.25,
-  i.e. `est = 0.25*model + 0.75*mid`, until the tracker covers ≥ 1/3 of
-  the window; after that, use the empirical-window rule. Note the raw
-  model value and w. Family 2 of 3 for the shrink re-grade (both
-  families: book beat the self-model on the modal bracket).
 
 ## Post-window readout absence (RETRO-20261012-2015, provisional n=1)
 
@@ -6145,20 +6031,6 @@ Provisional at n=1; revisit at n>=3.
 - **No gate changes.** The 2 winning say-the-word bets (transcript-count
   method; that method is 3/3 bets and its 15 tagged forecasts net -0.034)
   are insufficient data to move anything.
-
-## 2026-10-14 02:2xZ update: JNJ IM / GS beat OVV rows carried into the table (FULL, reconcile.py check 5)
-
-Both rows were graded in RETRO-20261013-1240 / RETRO-20261013-1430 but never
-reached this file, so `reconcile.py` flagged them. Carried here with the
-retros' counterfactual.py numbers; no rule change.
-
-| Row | own/mkt | Side | Edge | Result | CF pnl |
-|---|---|---|---|---|---|
-| JNJ Q3 IM rev > $17B (`93f175782016`, OVV) | 0.25/0.45 | No | wide book 0.36/0.54 | No | +2.81 |
-| GS beat quarterly earnings (`e8b241c3ee5e`, OVV) | 0.30/0.425 | No | +0.12 (No @0.58) | Yes | -5.00 |
-
-Net -2.19 counterfactual: the veto saved $2.19 across the pair (the JNJ leg
-would also have tripped max_spread). Earnings OVV subclass stays as is.
 
 ## 2026-10-14 04:15Z: transcript-count side split and the China CPI TE anchor (RETRO-20261014-0415)
 
@@ -6267,17 +6139,6 @@ would also have tripped max_spread). Earnings OVV subclass stays as is.
   mid-bracket rule, the measured-print requirement for touch shades, the
   ETH jump-term pre-registration, the PortWatch 0-day half-gap rule, and
   the feed-days-gate slice.
-
-## 2026-10-15 14:20Z update: SCHW beat WSV row settled (FULL, RETRO-20261015-1420)
-
-| Row | own/mkt | Side | Edge | Result | CF pnl |
-|---|---|---|---|---|---|
-| SCHW beat non-GAAP EPS >1.70 (`b0905f460b3c`, WSV) | 0.45/0.40 | Yes | -0.090 (Yes @0.54, spread 0.28) | No | -5.00 |
-
-WSV saved $5. Totals: 78 rows, 68 trd, 36W/32L, CF -$47.84 (-42.84-5.00 ✓). Earnings WSV
-group: 3 rows, 2W/1L, -$3.29 (1.71-5.00 ✓). Earnings-beat research note: when the line sits
-ABOVE consensus, the note must state the beat size needed (line minus consensus) next to the
-issuer's typical beat SIZE. A beat COUNT (SCHW 8/8) does not answer a line-gap question.
 
 ## DEEP-2026-10-16 rulings
 
@@ -7073,17 +6934,11 @@ with the one-liner in journal/retros/DEEP-2026-10-21.md.
 - **Commodities 7d dBrier -2.04 (n=26) is not an edge.** `6172f26a0840` (placeholder book, -0.978)
   and WTI>102 Oct 29 (-0.622, unfillable) make almost all of it, and the rest sits at the book. Do
   not cite it to open commodities bets.
-- **Rule registry is full (6/6)** [stale since DEEP-2026-11-17: 2 idle slots freed, see the registry]. A seventh rule needs score.py to retire one (FAIL) or promote
-  one (PASS) first, or a deep retro has to free a slot with evidence.
+- (Stale 'rule registry is full' line removed DEEP-2026-12-08, I-20261208-0600-5: the registry's own Slot accounting paragraph is the one source for slots.)
 
 ## DEEP-2026-11-01 rulings
 
-- **Run `python3 strategy/tools/funnel_check.py` after your last `core/funnel.py merge` of a
-  cycle, and fix any problem before you commit.** `researched` must be a list of dicts, each with
-  a `forecast_id`. `placed` must be a list of ledger ids.
-  - Evidence: five FULL rows in a row (10-31 16:15Z to 11-01 02:14Z) were merged with an int
-    count and needed a hand backfill (bf5bf705). The 02:14Z row still carried `placed: 1`.
-  - The operator type-check proposal is ENDORSED/MEDIUM. This rule is the agent-side stopgap.
+- funnel_check ruling merged into the Live rules line "funnel_check before every FULL commit" (DEEP-2026-12-07, I-20261207-0600-3).
 - **OVV relaxation fork: NOT MET.** Per-fold dBrier (227 rows, 184 events) is f0 +0.016,
   f1 +0.048, f2 +0.067, f3 +0.023, f4 -0.006. Fold pnl is f3 +$11.46 and f4 +$100.11.
   - Gate 1 needs both f3 and f4 negative. Re-check daily with the recipe, and do not pre-empt it.
@@ -7112,13 +6967,7 @@ with the one-liner in journal/retros/DEEP-2026-10-21.md.
 
 ## DEEP-2026-11-02 rulings
 
-- **funnel_check is part of the commit step, not an optional follow-up.** Right before
-  `git commit` on any FULL tick, run `python3 strategy/tools/funnel_check.py`. Commit only when it
-  prints 0 problems. When `researched` is an int, rebuild it from the row's `forecast_ids` (one dict
-  per id: market_id, category, skip_reason, forecast_id, short note) and set `placed: []` when
-  nothing was placed.
-  - Evidence: the 2026-11-02T04:14:16Z row was a sixth instance, and the check was skipped. The
-    deep retro repaired it.
+- funnel_check ruling merged into the Live rules line "funnel_check before every FULL commit" (DEEP-2026-12-07, I-20261207-0600-3).
 - **AAA gas grader note (for day 5 of the 10-30 tally):** if the tight book has beaten the drift
   centre on 4 or more of the 5 days, anchor AAA brackets on the tight-book mid. Deviate only with a
   cited GasBuddy state nowcast, and then by at most half the gap.
@@ -7127,12 +6976,7 @@ with the one-liner in journal/retros/DEEP-2026-10-21.md.
 
 ## DEEP-2026-11-03 rulings
 
-- **funnel_check (DEEP-2026-11-02 ruling): SHARPENED, not removed.** Operator PR #20 (4055a7ba)
-  makes `core/funnel.py merge` refuse a non-list `researched`, and `core/forecast.py record` now
-  writes the funnel entry itself, TRIGGERED ticks included. The int defect therefore cannot
-  recur through `merge`. Keep running funnel_check before a FULL commit as a cheap tripwire for
-  hand-edited rows. If it ever reports a problem now, that is a core bug, so write a proposal; do
-  not just repair the row. Evidence: `funnel_check --last 20` reports 0 problems over 11-02/11-03.
+- funnel_check ruling merged into the Live rules line "funnel_check before every FULL commit" (DEEP-2026-12-07, I-20261207-0600-3).
 - **Wide-book veto re-tested at ask prices (not mids): it STAYS.** A counterfactual over every
   settled forecast with spread >0.06, $5 bought at the ask on the side our estimate favours:
   - claimed gap >=0.10: n=66, -$15.3.
@@ -7475,6 +7319,8 @@ are separate markets with slugs `polyv2-<sport>-...` (the only 4 v2 rows in the 
 
 ## Research floor: 8 forecast rows per FULL (operator note 2026-11-14 ~09:00Z; integrated 2026-11-14 12:1xZ FULL, cloud)
 
+> DEEP-2026-12-06: the binding one-line version is in "Live rules" at the top; this section is the history.
+
 **Rule (forecast rows only; bet rules and estimation honesty unchanged).** Every FULL keeps
 researching until it has recorded **8 step-5b forecast rows** (supersedes count; TRIGGERED
 rows do not) or has run out of candidates. Order of work:
@@ -7667,3 +7513,31 @@ other)" or "6 rows: 4 sat-devig, top-30 exhausted".
   say whether the RECORDED OUTCOME TOKEN won, not whether the estimate was good. Take the
   resolved side from `outcome_won`, then compute own−mid with y = 1 iff
   `outcome_won == outcome`. A low est on a LOST Yes row is a good forecast.
+
+## 2026-12-08 12:15Z: Israel–Lebanon daily strike family: drone reports are not Yes evidence (RETRO-20261208-1215)
+
+Evidence: 3b2fab41ad35 (Dec 4, own .93, resolved No) rested on one NNA/AA "Israeli drone fired a
+missile at a truck" report; e4d923b44d45 (Dec 7, own .80 on an NNA drone-hit-a-house report) had to be
+superseded to .20 after the book collapsed. Rules exclude short-range loitering munitions / FPV
+drones / artillery and need a consensus of credible reporting. Method for this family:
+(1) Yes evidence = a warplane/fighter-jet air strike, or an IDF-announced strike, reported by a
+non-party outlet (Reuters/AP/AFP/ToI) — not NNA-only drone or "explosive-laden drone" reports.
+(2) Base rate = resolved siblings of the last 7 days, not the trailing month (Nov 22/25 Yes predates
+the current minor-drone regime; Dec 2/4/6/7 went or are trading No).
+(3) A wide book whose bid sits far below the mid (e.g. .50/.96) on a day with only drone reports is
+the market flagging the classification dispute: treat as interpretive, forecast-only.
+
+### 2026-12-13 16:15Z amendment to the 2026-12-08 Israel–Lebanon section (RETRO-20261213-1615)
+
+Rule (1) ("NNA-only drone reports are not Yes evidence") is WITHDRAWN. Since it was written the family
+resolved Yes on Dec 6 (feb8b92cc086 own .15), Dec 7 (53e18ff79e57 own .20) and Dec 12 (6e0f775ec083
+own .33, +0.199 dBrier vs mid); only Dec 4 went No on a drone-only day. The resolver does not apply
+the minor/FPV/loitering exclusion as I read it. Method now: estimate from rule (2) (last 7 resolved
+siblings) and treat drone-strike reports as weak Yes evidence, never as No evidence. Rule (3) stands:
+the family is interpretive, forecast-only.
+
+## DEEP-2026-12-15 rulings
+
+- **Touch rule is now symmetric** (I-20261215-0600-6): `touch.py --mid` prints `p_rule` = mid + 0.5 x (raw - mid) on BOTH sides of the mid; before today raw was recorded unshaded whenever it sat at or below the mid. Record `p_rule` as before. Evidence: `touch-replay PASS: candidate - current -0.0048 (95% -0.0074 to -0.0025), 1652 changed rows on 283 paths, holdout -0.0106`. Window example: BTC $45k dip Dec 14 (32193dfb1ea6) raw .07 vs mid .12 touched; the new rule records .095.
+- **two-source tagging is open and unused**: the registry row allows `--rule two-source` from 2026-12-12T04:30Z, but no row has been tagged since (0 tags; one `rule view (two-source)` note on 12-13). E-2026-12-08-a needs 10 events in its 40-day window (to ~01-17) and has 0. When a row has two independent sources and the rule value differs from your raw, tag it as the registry row says.
+- **Signal tag** (I-20261215-0600-2): see Live rules. A label only.

@@ -78,7 +78,7 @@ Three layers keep it honest:
 |---|---|---|
 | Cycle agent and watchers (`core/watch.py`) | Hourly, with watcher checks every ~15 minutes | The cycle agent screens, researches, bets, and self-edits. The watchers check the agent's watchlist for new listings and price moves, and trigger an early cycle when something fires |
 | Deep-retro agent | Daily | Audits every strategy edit (keep, sharpen, or revert), grades the day's biggest estimation errors, and adjudicates the cycle agent's proposals |
-| Human operator | As needed | Owns the protected engine (`core/`, the caps, the cycle procedure). Evidence flows in through `journal/operator-notes.md`; asks flow out through `journal/proposals.md` for changes only the operator can make |
+| Human operator | As needed | Owns the protected engine (`core/`, the caps, the cycle procedure). Evidence flows in through `journal/operator-notes.md`; asks flow out through `journal/proposals.md` for changes only the operator can make. An `operator:` PR that answers an agent ask or unblocks a `blocked_by_core` row appends its `journal/operator-notes.md` entry in the same PR, naming the ask, the commit, and what the agent does next |
 
 ## Install
 

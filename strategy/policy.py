@@ -82,7 +82,25 @@ def candidates(row):
     return ask, bid, [("yes", ask, p - ask), ("no", no_price, (1 - p) - no_price)]
 
 
+CLIP_WIDTH, CLIP_SPREAD = 0.05, 0.10  # v4 (E-2026-12-04-a)
+
+
+def clip_belief(row):
+    """v4: bet on the mid10-cap05 belief (strategy/variants.py): on books up
+    to 0.10 wide the belief is clipped to mid +/- 0.05 before the edge test.
+    Forward replay (I-20261204-0545-5): cw_return +0.0618 vs +0.0428 on rows
+    settled after 2026-09-02, +0.1470 vs +0.1144 after 2026-11-04."""
+    bid, ask = row.get("best_bid_at_record"), row.get("best_ask_at_record")
+    if bid is None or ask is None or round(ask - bid, 4) > CLIP_SPREAD:
+        return row
+    mid = row["market_prob_at_record"]
+    row = dict(row)
+    row["est_prob"] = min(max(row["est_prob"], mid - CLIP_WIDTH), mid + CLIP_WIDTH)
+    return row
+
+
 def decide(row, state=None):
+    row = clip_belief(row)
     c = candidates(row)
     if not c:
         return None

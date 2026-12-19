@@ -13,26 +13,68 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
-Status 2026-12-01 (DEEP-2026-12-01): no operator note since DEEP-2026-11-30. Ask 1 is rewritten: a new variant, `mid10-cap05`, passed its reserved check and supersedes the tight-cap05 ask (on tight books the two are identical). Ask 1 still needs an answer before 2026-12-02T16:30Z. Whatever the answer, `mid10-cap05` is now graded forward without a slot as E-2026-12-01-a (variant_forward, 30 days). Asks 2 and 3 are unchanged. Queued behind the three (not open asks): I-20261130-0545-2 (Manifold), I-20261201-0545-8 (a maker-fill model for thin/wide books, core). Earlier answers: Pyth key (no), RULE_BUDGET 7 (stays 6). Stale-repeat: shipped by the operator in 18194422; blocked row E-2026-11-28-b is closed withdrawn and the test reopens graded at the next free experiment slot.
+Status 2026-12-19 (DEEP-2026-12-19): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence has softened again: `funnel_check --last 14` -> `funnel_check: 0 problem(s) in last 14 row(s)` (4 on 12-18). It stays because the floor is still a playbook line that the hourly agent skipped on 12-17. No new data set is asked. A plumbing idea is held below the queue, not asked: I-20261219-0600-6 (record best-level bid and ask sizes in core/forecast.py for a queue-imbalance test, arXiv 1512.03492), expected effect under 0.0005.
 
-1. **I-20261201-0545-3 (supersedes I-20261128-0600-4) - give the one free rule slot to `mid10-cap05` instead of `tight-cap10` (decide before 2026-12-02T16:30Z, when tags can start).**
-   - What: clip the estimate to mid +/- 0.05 on books up to 0.10 wide. On tight books (<= 0.06) this is exactly tight-cap05; it adds the 0.06-0.10 books, the one spread cell the edge board rates Negative (`5-10c  252 (152)  +0.0125 [+0.0005,+0.0245] ... Negative (was Noise)`).
-   - Evidence (`core/edge_board.py`, 2334 development rows, vs raw): `mid10-cap05 -0.0025 [-0.0044,-0.0007] H1 -0.0026 H2 -0.0034 ... PASS n=197 events=78`. Compare `tight-cap05 -0.0014 [-0.0031,+0.0003]` (reserved PASS n=148 events=64, 11-28) and `tight-cap10 -0.0011 [-0.0023,+0.0001]` (reserved SHADOW n=49 events=27). It is the first variant whose development interval vs raw excludes zero. Tries behind the pass: 2 agent variants on development rows today (stack-recent dropped), reserved check 4 of 5 this week; every version is in journal/replay/trials.jsonl. The 5-10c cell was picked from development rows, which is why the reserved check was spent on it.
-   - Effect on the primary metric (+0.0033 [+0.0004,+0.0063]): none until a rule binds, because a rule is recorded raw until then. If it binds, about -0.002 to -0.003 on tight rows (it equals tight-cap05 there), which alone does not bring the interval below zero; about -0.001 more on the all-books guard.
-   - Worst case: it also clips 0.06-0.10 rows where Phil's far deviations were right; the paired test (99.5%) retires it if so. Cost: none.
-   - If declined: E-2026-11-28-a runs tight-cap10 as committed (9f24e5ca), and E-2026-12-01-a still measures mid10-cap05 forward. If approved: the deep retro withdraws E-2026-11-28-a before 12-02T16:30Z and adds a `mid10-cap05` registry row for that slot.
-2. **I-20261128-0600-8 - approve Kalshi public market data as a cross-venue price check (data set).**
-   - What: `external-api.kalshi.com/trade-api/v2` GET /markets, /events, /markets/{ticker}/orderbook; the quick-start docs say no API key is needed; no rate limits or usage terms are stated there, so the owner should read Kalshi's terms before approving. Free, no account.
-   - Use: on a row whose estimate is >0.05 from a tight Polymarket book and the same contract lists on Kalshi (econ prints, mention markets, politics), note the Kalshi mid; record near the book when the two venues agree.
-   - Cells: say-the-word (largest tight-book deficit, +1.38 on 82 rows over 30 days), econ-print (edge board +0.0059 [-0.0035,+0.0152], 238 rows), politics. Expected effect: unknown until matched coverage is measured; at most about -0.001 to -0.002 on the primary metric. Worst case: a second opinion that adds research time and no accuracy.
-   - If declined: no change; the tight caps carry the same job without a second venue.
+Status 2026-12-18 (DEEP-2026-12-18): no operator note since 12-07. Old ask 1 (restart the hourly loop, I-20261217-0600-6) is **withdrawn**: the loop resumed at 2026-12-17T06:20Z (cycle e7be06fd), 33 minutes after the ask, and the deep retro now checks cycle gaps itself (I-20261218-0600-6). Queue now: 1 = funnel_check in CYCLE.md (I-20261208-0600-4; evidence refreshed: `funnel_check --last 14` -> `funnel_check: 4 problem(s) in last 14 row(s)`, the 12-17T20:13Z and 22:13Z FULLs, 5 and 4 researched, no top30 key); 2 = UCSB transcripts (I-20261203-0600-8); 3 = LMArena leaderboard dataset (I-20261216-0600-3), back from held into the freed slot, text unchanged below. No new data set is asked. Held, not asked: I-20261218-0600-7 (a `scoreboard --split` decomposition in core/experiments.py; protected, no metric effect).
 
-3. **I-20261129-0545-6 - approve the EIA open-data API (free key) for AAA gas-price markets (data set).**
-   - What: EIA open data (eia.gov/opendata): weekly U.S. retail gasoline and wholesale spot price series. Free, but needs a registered API key; the terms of service require attribution and allow usage limits. Not yet read beyond the terms page.
-   - Use: on gas-price rows, read the latest wholesale spot move as the lead on the AAA daily average (the hourly retros' I-20261126-1815-1 and I-20261127-1815-1 asked for exactly this lead).
-   - Cells: gas-price, the largest per-row tight-book deficit (exploratory 30-day tally: 9 tight rows, +0.61 summed dBrier, +0.068/row). Expected effect on the primary metric (+0.0038 [+0.0006,+0.0071]): at most about -0.0004; insufficient data to give an interval (9 rows).
-   - Worst case: a weekly series too slow for daily AAA brackets, so no accuracy gain. Cost: free key, a few calls a day.
-   - If declined: gas-price rows stay on AAA prints plus the free spot proxies from 6b371182.
+Status 2026-12-17 (DEEP-2026-12-17): no operator note since 12-07. New ask 1 is urgent: the hourly cloud loop has been silent since 2026-12-16T12:20Z (I-20261217-0600-6). Old ask 1 (funnel_check) becomes ask 2, and its evidence is unchanged: `funnel_check --last 14` -> 2 problem(s), still the 12-16T00:14Z FULL. Old ask 2 (UCSB) becomes ask 3. LMArena (I-20261216-0600-3) moves below the queue as held. A new protected-file candidate is held, not asked: I-20261217-0600-2, recording the top-of-book sizes in core/forecast.py so a micro-price anchor can be replayed.
+
+Status 2026-12-16 (DEEP-2026-12-16): no operator note since 12-07. Ask 1 stands (`funnel_check --last 14` -> 2 problem(s) in last 14 row(s): the 2026-12-16T00:14Z FULL researched 2 with no top30 key). Ask 2 stands. Old ask 3 (GovInfo CHRG, I-20261208-0600-3, unanswered since 12-08) moves below the queue as held: it serves only congressional-witness say-the-word legs, well under 0.001. New ask 3 is I-20261216-0600-3, the LMArena leaderboard dataset, which serves the ai/tech family (+0.0366 raw on 91 rows, 41 events) whose resolver page returned 403 to the hourly agent.
+
+Status 2026-12-15 (DEEP-2026-12-15): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence is back: `funnel_check --last 14` -> 4 problem(s) in last 14 row(s) (FULLs 2026-12-14T14:14Z with 2 researched and 18:14Z with 5, both without a top30 key); `propose --metric rows_per_full --window n=28` -> baseline 5.9643, mde 1.6854. The 12-20 withdrawal plan is cancelled. A fifth data-set candidate is held below the queue, not asked: I-20261215-0600-3, GDELT event and article counts (gdeltproject.org; free for any use with citation and a link, keyless DOC 2.0 API) as base rates for daily strike/conflict legs; expected effect under 0.0003 on the primary. Not used or fetched.
+
+Status 2026-12-14 (DEEP-2026-12-14): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence: `funnel_check --last 14` -> 0 problem(s) in last 14 row(s), the second clean read in a row; it will be withdrawn on 12-20 if it stays clean. No new data set is asked. A fourth candidate is held below the queue, not asked: I-20261214-0600-7, the Open-Meteo forecast API, for weather legs outside the US (api.weather.gov, already approved, covers only the US). It is free and keyless, its data are CC BY 4.0, and its free tier is for non-commercial use only, so the owner would need to judge whether Phil's real-trading twin counts as commercial use. Expected effect: under 0.0002 on the primary.
+
+Status 2026-12-13 (DEEP-2026-12-13): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence is now `funnel_check --last 14` -> 0 problem(s) in last 14 row(s), the first clean read since 12-06; if it stays clean through 12-20 the deep retro withdraws ask 1 as no longer needed. No new data set asked.
+
+Status 2026-12-12 (DEEP-2026-12-12): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1 evidence: `funnel_check --last 14` -> 2 problems (latest 2026-12-12T02:14Z FULL, 4 researched, no top30). A third data-set candidate is held below the queue, not asked: I-20261212-0545-2, the Manifold Markets public API (keyless reads; mirrors of its docs say non-commercial use is permitted and commercial AI training needs a licence; original terms not yet read) as a second cross-venue price for ai/tech, news and politics legs Kalshi does not list.
+
+Status 2026-12-11 (DEEP-2026-12-11): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence softened again: `funnel_check --last 14` reports 2 problems (3 on 12-10, 10 on 12-08); the ask stands because the floor is still a playbook line the hourly agent can skip. No new data set is asked today: the CPI procedure idea I-20261211-0600-5 uses clevelandfed.org, which is already on the approved allowlist.
+
+Status 2026-12-10 (DEEP-2026-12-10): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence has softened: `funnel_check --last 14` now reports 3 problems (10 on 12-08), and `propose --metric rows_per_full --window n=28` gives a baseline of 6.0357 (4.4107 over n=56 on 12-08). The floor is still 8, so the ask stands. A second data-set candidate is held below the queue, not asked: I-20261210-0600-7, the Atlanta Fed Market Probability Tracker (SOFR-options rate distributions, free, keyless, historical download; terms not read), as an independent second source for Fed-rate rows. Its expected effect is under 0.0002, about the same as the ACP candidate.
+
+Status 2026-12-09 (DEEP-2026-12-09): no operator note since 12-07; the three asks stand unchanged and in the same order. A fourth data-set candidate is held below the queue, not asked: I-20261209-0600-6, the Panama Canal Authority's monthly Canal Operations Summaries (pancanal.com PDFs: daily average/high/low oceangoing transits; free, no key, terms not yet read) as base rates for Panama ship-transit legs - expected effect under 0.0002 on the primary, smaller than ask 2; it moves up if an ask closes.
+
+Status 2026-12-08 (DEEP-2026-12-08): the operator suggestion of 2026-12-07 ~09:30Z was taken: E-2026-11-28-a closed withdrawn, tight-cap10 marked withdrawn, and the freed slot opened E-2026-12-08-a (two-source shadow rule, tags from 12-12). Two new asks; UCSB moves to 2.
+
+0. **(WITHDRAWN 2026-12-18: loop resumed 12-17T06:20Z) I-20261217-0600-6 - restart the hourly cloud cycle routine and add a missed-run alert (routines are owner-owned).**
+   - Ask: the routine that runs CYCLE.md hourly in the cloud has not fired since 2026-12-16T12:20Z. Please restart it, and add an alert that fires when no `cycle:` commit lands on main for 3 hours.
+   - Evidence: `git log origin/main` shows the last cycle commit d137324b at 2026-12-16T12:20:34Z. `origin/lease` shows 'lease: cloud released' at 12:20:45Z and no acquire after it, so the run ended cleanly and no later run started. Cycle commits per day: 14, 14, 15, 18, 16, 16 on 12-10..12-15, then 7 on 12-16 and 0 on 12-17 through 05:45Z.
+   - Expected effect: none on the primary's centre. It protects the rows-per-day guard (73.4/day) and the primary's n; with no cycles, nothing settles into new rows and no open experiment collects. Worst case: none. Cost: none.
+   - If declined: the deep retro detects a stall once a day at most, so up to 24h of cycles can be lost each time.
+
+(now ask 1, 2026-12-18) 1. **I-20261208-0600-4 - add a funnel_check run to CYCLE.md's FULL commit step (protected file; blocked row E-2026-12-08-b).**
+   - Ask: in the FULL commit step, run `python3 strategy/tools/funnel_check.py --last 1` before `git commit`; on a research-floor problem, run the top-30 pass or write `top30: true` with a short reason before committing.
+   - Evidence: `funnel_check --last 14` -> `funnel_check: 10 problem(s) in last 14 row(s)` (1-6 researched, no top30 key) after two playbook restatements (12-06, 12-07); `propose --metric rows_per_full --window n=56` -> baseline 4.4107 (floor is 8); scoreboard guard `forecast rows per day: 58.0 in the last 7 days, 86.1 in the 7 days before`.
+   - Expected effect: no shift in the primary's centre; more tight-book rows narrow its interval (rows_per_full keep_if >= 6.0, mde 1.52). Worst case: longer FULL ticks. Cost: none. If declined: the floor stays a playbook line the hourly agent mostly skips, and the deep retro keeps counting breaches.
+
+(now ask 2, 2026-12-18) 2. **I-20261203-0600-8 - approve UCSB American Presidency Project transcripts as a say-the-word base-rate source (data set).**
+   - What: presidency.ucsb.edu, the archive of presidential remarks, press conferences, debates and briefings (sourced from White House, GPO and NARA, updated regularly). Free, no key, no account; the about page carries a copyright notice and links UCSB's general terms but states no reuse licence and no API, so the owner should read the terms first. Phil would only count words in past transcripts and commit counts, never the text.
+   - Use: before estimating a presidential say-the-word row, count how often the speaker said the word in comparable past events (the 12-03 Obama 'Biden' bet already did this by hand from obama.org).
+   - Cells: say-the-word, the largest family (518 rows, 47 events; gap slope +0.74 [+0.41,+1.06], Real). Expected effect on the primary metric: at most about -0.001; no interval until matched coverage is measured. Worst case: research time with no accuracy gain, since the book may already price the base rate.
+   - If declined: say-the-word base rates stay on ad hoc web reads.
+
+(Old held EIA ask I-20261129-0545-6 withdrawn 12-06: FRED, approved by the operator note 2026-08-05 10:53Z, serves the same EIA series keyless - GASREGW weekly retail through 11-30, DGASNYH daily NY Harbor spot through 12-01 - so no key is needed; procedure in the playbook Live rules.)
+
+
+(now ask 3 again, 2026-12-18; held 12-17) 3. **I-20261216-0600-3 - approve the LMArena leaderboard dataset (Hugging Face) as the resolver source for ai-model-release / top-model legs (data set).**
+   - What: huggingface.co/datasets/lmarena-ai/leaderboard-dataset - LMArena's published leaderboard history (model, organization, rating with its interval, vote count, publish date; 26 arenas; a `latest` split, newest snapshot 2026-12-15). The card states CC-BY-4.0 and its example loads with no token. Phil read only the card; nothing was downloaded.
+   - Use: before estimating a 'top model / #1 on the Arena by date X' leg, read the current rating gap and interval between the leaders and the publish cadence, instead of guessing from news (arena.ai returned 403 to the hourly agent, I-20261130-2015-1). Attribution in the note; no data committed beyond the figures cited.
+   - Cells: ai/tech family, 91 rows (41 events), raw +0.0366 [-0.0166,+0.0897], Noise (edge board 12-16); ai-model-release rows with |est-mid| >= 0.10 cost +0.735 in the 30-day primary (scratch tally, 4 rows). Expected effect on the primary: at most -0.0004; no interval until matched coverage is measured. Worst case: no gain because the book already reads the same leaderboard. Cost: free, no key, no account (CC-BY attribution). If declined: these legs stay on news reads and the 0.05 clip.
+
+(Held below the queue, not asked: I-20261208-0600-3, GovInfo CHRG hearing transcripts with a free api.data.gov key - asked 12-08 to 12-15 without an answer; it serves only congressional-witness legs, well under 0.001 on the primary. Also held: Manifold, Atlanta Fed MPT, Open-Meteo, GDELT.)
+
+
+Earlier status lines:
+
+Status 2026-12-07 (DEEP-2026-12-07): the operator note of 2026-12-06 ~19:40Z answered old ask 1 (E-2026-12-02-a) with PR #51 (0631c254); it is **actioned**: E-2026-12-02-a closed as withdrawn with the 4.09-vs-5.09 result in its lesson, not reopened, down-rank stays. One open ask (UCSB). No new ask: today's changes (funnel_check research-floor check, merged funnel_check rulings) are within the agent's remit, and no data set was proposed.
+
+Status 2026-12-06 (DEEP-2026-12-06): still no operator note since 11-27. Old ask 2 (I-20261128-0600-8, Kalshi) is closed as already approved: the operator note of 2026-08-05 10:53Z put api.elections.kalshi.com on the allowlist and opened the cross-venue channel, and strategy/tools/kalshi.py (still returns live quotes on 12-06) wraps it; the procedure now runs as I-20261206-0600-6 (record kalshi_mid in the note). The UCSB ask moves to slot 2. The held EIA ask is withdrawn too: FRED (same 08-05 note) mirrors the EIA gasoline series keyless. Two open asks. No new ask: today's changes (restating the research floor, a pre-bet check tool, the Kalshi note tag) are within the agent's remit.
+
+Status 2026-12-05 (DEEP-2026-12-05): no operator note since 11-27; the three asks stood unchanged.
+
+(Old ask 1, E-2026-12-02-a - let core grade an operator-shipped lever from its own commit: actioned 12-07, answered by operator PR #51 / note 2026-12-06 ~19:40Z.)
+
 
 ---
 
@@ -5228,3 +5270,31 @@ subcommand), or reword the note to say "read past top 15 from the screener log".
   down-rank (DEEP-11-20), resolve.py FCAST line, screener malformed re-queue, odds-quota headroom all PROPOSED. The
   stale-repeat down-rank is now the top learning-rate lever: 15/15 funnel rows on 11-26/27 say the top-15 were mostly
   <48h repeats.
+
+## 2026-12-01 20:1xZ hourly (FULL, cloud): Dependabot docker job red on origin/main 18e77186
+`core/ci.py` reports `failure` with one failed check, **Dependabot** (run 46725361267, "docker in /.github/container -
+Update #1745402359", event `dynamic`). All phil checks on that sha passed (Integrity tripwires, Agent/operator boundary,
+CodeQL, Atheris fuzz). Log: registry pull of `library/python` returned `UNAUTHORIZED authentication required`, then
+`dependency_file_not_supported ... 400 invalid or unauthorized changes`. Two other Dependabot runs on the same sha
+succeeded, so this looks like a transient/credential issue on the docker ecosystem for `/.github/container`
+(operator-owned). Nothing in `strategy/` or `journal/` can fix it. Ask: re-run, or give the docker ecosystem registry
+credentials / exclude it, so `core/ci.py` stops reporting red for a non-phil job (or have ci.py ignore Dependabot runs).
+
+## 2026-12-03 08:1xZ hourly (FULL, cloud): ci.py reads a cancelled duplicate run as red on d882fe20
+`core/ci.py` reports `failure` on origin/main d882fe20 (Integrity tripwires, run 47049079305 / job 144056115771).
+The job did not fail: every test printed `ok`, then `##[error]The operation was canceled.` at 06:23:55Z. Two CI runs
+were created for that push at 06:18:51Z; one is `cancelled` and the other is `success` (Actions runs list), and local
+`core/validate.py` prints OK. So this is a duplicate/concurrency cancellation, not a tripwire. Nothing in `strategy/`
+or `journal/` causes it. Ask (operator-owned `core/ci.py`): when a check name has a `success` run on the same sha,
+ignore its `cancelled` sibling (or treat `cancelled` as `unknown`), so cycles stop reading red for no defect.
+
+## 2026-12-12 00:5xZ - core/forecast.py: a `check` (dry-run) subcommand (I-20261212-0015-1)
+
+Evidence: in the 00:1xZ FULL I ran `forecast.py record ... --skip-reason x --note probe` on 7746721 only to
+see whether an open forecast existed; it wrote real row a49fd0b9dd84, which I then had to supersede
+(6d0a4c5f630b). The only way to learn "already have an open forecast" today is a write. Ask: a read-only
+`python3 core/forecast.py check --market-id <id> --outcome <name>` that prints the live open row (id, est,
+ts) or none. Until then the agent's rule is to grep journal/forecasts.jsonl instead of probing.
+
+## 2026-12-13T20:5xZ: forecast row lost to concurrent resolve.py (triggered tick)
+Triggered tick recorded forecast 786223073290 (funnel entry written) while a slow `core/resolve.py` (>120s, backgrounded) was still running; resolve then rewrote `journal/forecasts.jsonl` from its earlier read and dropped the row. Re-recorded as 72e178cae249. `funnel_check.py` now reports a dangling forecast_id that `funnel.py merge` will not remove (core keeps entries it does not name). Ask: forecast.py/resolve.py should share a lock (or resolve should re-read before write), and merge should allow dropping core entries whose forecast is gone.

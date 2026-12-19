@@ -32,7 +32,15 @@ object per line, folded by id:
 
   The experiment's change is its own commit, pushed before the open row is
   written, so `commit` is final and a later `git revert` of it never touches
-  this append-only file.
+  this append-only file. An agent's experiment commit changes at most 2
+  files, all under strategy/.
+
+  Operator anchor: once the operator ships a blocked lever, the row that
+  grades it opens with the operator's own commit (subject prefixed
+  "operator:", as the CI boundary guard reads it). Its lever may name a
+  protected path only when that commit changed the path, and the commit is
+  exempt from the strategy/-only rule and the 2-file cap. It still must not
+  touch this ledger.
 
 Windows run forward from the commit's committer time. {"days": D} ends D days
 later; {"n": K} ends at the K-th unit of the metric (FULL cycles, settled
@@ -131,6 +139,8 @@ LEDGER_REL = "strategy/experiments.jsonl"
 
 MAX_OPEN = 3
 MAX_FILES_PER_COMMIT = 2
+# The subject prefix of an operator commit (.github/scripts/boundary.sh).
+OPERATOR_PREFIX = "operator:"
 FAILED_LEVER_DAYS = 30
 # DEEP-2026-11-15: a cell (category) is saturated at the book when it has at
 # least 35 settled forecasts and |dBrier| <= 0.005.
@@ -960,6 +970,27 @@ def _lever_path(lever):
     return lever.split("#", 1)[0]
 
 
+def _agent_owned(path):
+    return path.startswith("strategy/") and path != LEDGER_REL
+
+
+def _operator_shipped(root, commit, levers):
+    """The files commit changed, when it is an operator anchor: an operator
+    commit that changed a protected path one of the levers names, so the row
+    grades the lever from the commit that shipped it. Empty otherwise."""
+    sha = resolve_commit(root, str(commit))
+    if sha is None:
+        return set()
+    subject = git(root, "show", "-s", "--format=%s", sha).stdout.strip()
+    if not subject.startswith(OPERATOR_PREFIX):
+        return set()
+    files = set(commit_files(root, sha))
+    if any(_lever_path(lv) in files for lv in levers
+           if not _agent_owned(_lever_path(lv))):
+        return files
+    return set()
+
+
 def _risk_loosening(root, sha):
     """Fields of strategy/risk.json the commit loosens (empty if none)."""
     before = show_file(root, f"{sha}^", "strategy/risk.json")
@@ -1077,11 +1108,13 @@ def _check_experiment_open(root, r, rid, levers, ts, head_ok, recompute, err,
                            state, opens, closes):
     """Checks for an experiment's open row; False if it cannot be graded."""
     ok = True
+    shipped = _operator_shipped(root, r.get("commit"), levers)
     for lever in levers:
         path = _lever_path(lever)
-        if not path.startswith("strategy/") or path == LEDGER_REL:
+        if not _agent_owned(path) and (path not in shipped or path == LEDGER_REL):
             err(f"{rid}: lever {lever!r} is not an agent-owned strategy/ file "
-                f"(a protected lever is a blocked_by_core row)")
+                f"(a protected lever is a blocked_by_core row, or names a path "
+                f"the row's operator: commit changed)")
     for lever in levers:
         for oid, s in state.items():
             if s == "open" and lever in opens[oid].get("lever", []):
@@ -1141,11 +1174,13 @@ def _check_experiment_open(root, r, rid, levers, ts, head_ok, recompute, err,
         err(f"{rid}: commit {sha[:12]} is not an ancestor of HEAD")
         return False
     files = commit_files(root, sha)
-    bad = [f for f in files if not f.startswith("strategy/") or f == LEDGER_REL]
+    # An operator anchor is exempt from the strategy/-only rule and the cap.
+    bad = [f for f in files if f == LEDGER_REL
+           or not (shipped or f.startswith("strategy/"))]
     if bad:
         err(f"{rid}: commit {sha[:12]} touches {bad}: an experiment commit "
             f"changes only strategy/ files, never the ledger itself")
-    if len(files) > MAX_FILES_PER_COMMIT:
+    if not shipped and len(files) > MAX_FILES_PER_COMMIT:
         err(f"{rid}: commit {sha[:12]} touches {len(files)} files, the cap is "
             f"{MAX_FILES_PER_COMMIT}")
     if r["metric"].partition(":")[0] == "variant_forward":

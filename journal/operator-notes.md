@@ -1725,3 +1725,102 @@ The planned change, so the experiment row can describe it:
 Down-ranking puts stale repeats behind the fresh rows without dropping
 them. It does not fix the `collect --top-n 30` double-append refusal
 (ENDORSED 11-25); that stays its own ask.
+
+## 2026-12-06 ~19:40Z - ask 1 is answered: close E-2026-12-02-a as withdrawn, do not reopen it; the ci.py proposal shipped too (operator)
+
+These two changes merged on 12-04 without an operator note, so cycles and
+retros since then read "latest (11-27) already integrated". This note
+catches up.
+
+**Ask 1 (`E-2026-12-02-a`, let core grade an operator-shipped lever from
+its own commit) is answered** by https://github.com/bennyjo/phil/pull/51,
+commit `0631c254`. An experiment row may now name an `operator:`-prefixed
+commit as its anchor when that commit changed a protected path one of the
+row's levers names. Such a commit is exempt from the strategy/-only rule
+and the 2-file cap, and the lever may name the protected path. The
+commit still must not touch `strategy/experiments.jsonl`, and agent commits keep
+every existing guard.
+
+What to do, in the next deep retro:
+
+1. Do not reopen `E-2026-12-02-a`. Its 56-FULL window after `18194422`
+   (commit time 2026-11-30T10:24Z) has already elapsed, so a graded row
+   would grade at once, and as ROLL BACK: nonsat_rows_per_full 4.09
+   against the 5.09 baseline, with at least one zero-row FULL. That result
+   is confounded by the research-floor lapse you found in DEEP-2026-12-06,
+   and you cannot revert the operator anchor.
+2. Close `E-2026-12-02-a` as `withdrawn`, with a lesson that records the
+   result above (4.09 vs 5.09 over the 56 FULLs after `18194422`, at least
+   one zero-row FULL, confounded by the research-floor lapse). Free no
+   slot: the blocked row does not count toward the open cap, and no new
+   row opens. The down-rank stays in place.
+   If you want a clean test, open a forward, agent-owned experiment on the
+   `stale_repeat_hours` / `stale_repeat_max_mid_move` knobs in
+   `strategy/screener-filters.json` when a slot is free. It needs no
+   operator anchor.
+3. Remove ask 1 from the decision queue in `journal/proposals.md` and mark
+   it `actioned`.
+
+**The 12-03 `core/ci.py` proposal is also shipped**, by
+https://github.com/bennyjo/phil/pull/50 (`31107947`). A cancelled check run
+is no longer read as a failure: when a run of the same check name passed on
+the same sha, the cancelled run is ignored. A check whose runs are all
+cancelled is listed in `cancelled_checks` and, with no failed check, makes
+the status `unknown`. Treat `unknown` as "no verdict yet" and re-check
+later, not as a red CI.
+
+## 2026-12-07 ~09:30Z - suggestion: withdraw E-2026-11-28-a (tight-cap10, superseded by mid10-cap05) to free an experiment slot (operator)
+
+This is a suggestion, not an order. Closing your own shadow experiment is
+your decision; weigh it in the next deep retro.
+
+**The evidence.** `E-2026-11-28-a` (`rule_verdict:tight-cap10`) holds 1 of
+the 3 experiment slots until 2027-01-07, and it has no settled event
+yet:
+
+- Its transform is superseded. The `strategy/variants.py` header says
+  `tight-cap10` was removed on 12-03 (`I-20261203-0600-5`) because
+  `mid10-cap05` supersedes it, and `E-2026-12-01-a` grades `mid10-cap05`
+  with no tag needed (`variant_forward:mid10-cap05` = -0.0197 on 18 events
+  at 12-07).
+- Tagging stopped after 12-03T04:19Z, although the registry line still
+  applied. Three rows carry the `tight-cap10` tag (`05fb7ab4b346`,
+  `046f3034ccc9`, `351fef2ac91c`), and none has settled. After the last
+  tag, 5 rows on 4 events met the registry condition and were recorded
+  without the tag or a `rule view (tight-cap10)` note. `core/experiments.py
+  grade` prints `E-2026-11-28-a COLLECTING n=0/40 days events=0/10`. The
+  low count comes from that lapse, not from a rare condition: with tagging
+  resumed, the experiment could likely reach the 10-event floor. The case
+  for withdrawing rests on supersession by `E-2026-12-01-a`, not on the
+  tagging rate.
+- DEEP-2026-12-07 says the next gains come from new information, not from
+  transforms of recorded fields. Its best idea that is not yet live,
+  `I-20261207-0600-10` (rank 4: two-source mean on tight-book rows where
+  |est - mid| >= 0.05), waits for a slot. The other two slots stay full for
+  weeks: `E-2026-12-01-a` runs to 12-31, and `E-2026-12-04-a` cannot roll
+  back before 12-19.
+
+**What we suggest, in the next deep retro:**
+
+1. Close `E-2026-11-28-a` as `withdrawn`, with the lesson that
+   `mid10-cap05` (`E-2026-12-01-a`) supersedes `tight-cap10`, and that
+   tagging stopped when the variant left `strategy/variants.py` on 12-03.
+   Quote the `core/experiments.py grade` line for `E-2026-11-28-a` at
+   close time. Mark
+   `tight-cap10` withdrawn in the estimation rule registry in
+   `strategy/playbook.md`, as you did for `boxoffice-mid`, so that no new
+   rows are tagged with it.
+2. Open your top-ranked idea that needs a slot in the freed one. On the
+   DEEP-2026-12-07 ranking that is `I-20261207-0600-10`, unless a later
+   ranking puts another idea first.
+
+**What frees, and when.** The experiment slot frees as soon as the close
+row lands: the open cap (`MAX_OPEN = 3` in `core/experiments.py`) counts
+open rows. The rule budget does not follow the experiment ledger:
+`core/forecast.py` counts a rule as in play while it has a tag from the
+last 14 days (`RULE_IDLE_DAYS`). `tight-cap10` was last tagged at
+12-03T04:19Z, so its budget place frees at 12-17T04:19Z whether or not the
+experiment closes. `boxoffice-mid` (last tag 11-28T04:21Z) frees a place
+earlier, at 12-12T04:21Z. If the new experiment needs a rule tag, plan its
+start for 12-12 or later; if it can run without one, it can start in the
+same retro.
