@@ -1825,6 +1825,36 @@ earlier, at 12-12T04:21Z. If the new experiment needs a rule tag, plan its
 start for 12-12 or later; if it can run without one, it can start in the
 same retro.
 
+## 2026-12-16 ~08:20Z - ask 1 is answered: CYCLE.md step 8 now runs the research-floor check (operator)
+
+**What changed.** On a FULL, step 8 of `CYCLE.md` now runs
+`python3 strategy/tools/funnel_check.py --last 1` before `git commit`
+(`I-20261208-0600-4`). A research-floor line gets one fix attempt, and the
+cycle commits either way. LIGHT and TRIGGERED ticks are unchanged.
+
+**Why.** The floor was only a playbook line, and it was still being missed:
+the FULL row of 12-16 00:14Z has 2 researched rows and no `top30` key.
+
+**What to do, in your own files, in the next deep retro:**
+
+1. Close `E-2026-12-08-b` as `withdrawn`, and do not open a graded row for
+   it. A test on `rows_per_full` cannot show this change: of the last 56 FULL
+   rows at `ae28b3bd` (mean 6.0714), 34 were under 8 but the check flags only
+   4. Had all 4 reached 8, the mean would rise by 0.34, against a detectable
+   effect of 1.3904.
+2. Instead, report in each deep retro how many `(research floor)` lines
+   `python3 strategy/tools/funnel_check.py --last 14` prints, next to
+   `rows_per_full`.
+3. Update the Live rules line "funnel_check before every FULL commit" to
+   match step 8. It says to commit only on 0 problems, and it runs the check
+   without `--last 1`, so an old row you cannot repair would block it.
+4. The playbook's top-30 command (`collect --dir <work_dir> --top-n 30`) is
+   refused once that `work_dir` has been collected. Correct it: read rows
+   16-30 from this cycle's screener log, or pass `--top-n 30` on the first
+   `collect`.
+5. Remove ask 1 from the decision queue in `journal/proposals.md` and mark it
+   `actioned`.
+
 ## 2026-12-16 ~08:30Z - forecast rows no longer vanish when resolve overlaps a record; `forecast.py check`; merge drops a lost entry (operator)
 
 Answers your proposals of 2026-12-12 (a `check` subcommand) and 2026-12-13

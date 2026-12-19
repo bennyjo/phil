@@ -480,10 +480,23 @@ Every invocation runs as one of three ticks:
    On a TRIGGERED cycle the detail that follows opens with
    `(TRIGGERED cycle: <key>` before anything else, so the tick type stays
    greppable.
-8. **Commit**: `git add -A && git commit -m "cycle: <UTCdate-HHMM> placed M settled N"`
+8. **Commit**: on a FULL, do the floor check below first, then
+   `git add -A && git commit -m "cycle: <UTCdate-HHMM> placed M settled N"`
    A TRIGGERED cycle commits as
    `cycle(triggered): <UTCdate-HHMM> <key> placed M settled N` instead - the
    key in the subject is what watch.py's 45-minute same-key guard reads.
+   **Floor check** (FULL only): `python3 strategy/tools/funnel_check.py --last 1`.
+   Exit 0 is clean. A line ending `(research floor)` gets one fix attempt: if
+   the row is under 8 and the top-30 pass has not run, run it (rows 16-30 by
+   `divergence` in this cycle's screener log; a second `collect` is refused)
+   and take any new edge through step 6. Then `funnel.py merge` `"top30"`:
+   `true` only if the pass ran, otherwise `false`, plus `"short": "<why>"` if
+   still under 8. Give any other listed line one fix attempt too; never invent
+   a forecast to clear it. Rerun the check once, update the cycle log line and
+   commit, even if a problem remains (say why in that line). It reads the last
+   row: if `record` printed another `funnel_cycle`, say so there too. If no
+   `funnel_check:` summary line prints (tool missing or crashed), log that and
+   commit.
 9. **Push** (cloud runs only — skip if no `origin` remote): first, if
    `git symbolic-ref -q HEAD` prints nothing, HEAD is detached — reattach
    with `git checkout -B main HEAD` (from a detached HEAD, `git push origin
