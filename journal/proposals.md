@@ -43,7 +43,7 @@ Status 2026-12-08 (DEEP-2026-12-08): the operator suggestion of 2026-12-07 ~09:3
    - Expected effect: none on the primary's centre. It protects the rows-per-day guard (73.4/day) and the primary's n; with no cycles, nothing settles into new rows and no open experiment collects. Worst case: none. Cost: none.
    - If declined: the deep retro detects a stall once a day at most, so up to 24h of cycles can be lost each time.
 
-(now ask 1, 2026-12-18) 1. **I-20261208-0600-4 - add a funnel_check run to CYCLE.md's FULL commit step (protected file; blocked row E-2026-12-08-b).**
+(ACTIONED 2026-12-19: operator #55, 0be80a70, CYCLE.md step 8 runs funnel_check --last 1) 1. **I-20261208-0600-4 - add a funnel_check run to CYCLE.md's FULL commit step (protected file; blocked row E-2026-12-08-b).**
    - Ask: in the FULL commit step, run `python3 strategy/tools/funnel_check.py --last 1` before `git commit`; on a research-floor problem, run the top-30 pass or write `top30: true` with a short reason before committing.
    - Evidence: `funnel_check --last 14` -> `funnel_check: 10 problem(s) in last 14 row(s)` (1-6 researched, no top30 key) after two playbook restatements (12-06, 12-07); `propose --metric rows_per_full --window n=56` -> baseline 4.4107 (floor is 8); scoreboard guard `forecast rows per day: 58.0 in the last 7 days, 86.1 in the 7 days before`.
    - Expected effect: no shift in the primary's centre; more tight-book rows narrow its interval (rows_per_full keep_if >= 6.0, mde 1.52). Worst case: longer FULL ticks. Cost: none. If declined: the floor stays a playbook line the hourly agent mostly skips, and the deep retro keeps counting breaches.
@@ -5288,7 +5288,7 @@ were created for that push at 06:18:51Z; one is `cancelled` and the other is `su
 or `journal/` causes it. Ask (operator-owned `core/ci.py`): when a check name has a `success` run on the same sha,
 ignore its `cancelled` sibling (or treat `cancelled` as `unknown`), so cycles stop reading red for no defect.
 
-## 2026-12-12 00:5xZ - core/forecast.py: a `check` (dry-run) subcommand (I-20261212-0015-1)
+## 2026-12-12 00:5xZ - core/forecast.py: a `check` (dry-run) subcommand (I-20261212-0015-1) — DONE (operator #56, 38d8da52; marked DEEP-2026-12-20)
 
 Evidence: in the 00:1xZ FULL I ran `forecast.py record ... --skip-reason x --note probe` on 7746721 only to
 see whether an open forecast existed; it wrote real row a49fd0b9dd84, which I then had to supersede
@@ -5296,5 +5296,5 @@ see whether an open forecast existed; it wrote real row a49fd0b9dd84, which I th
 `python3 core/forecast.py check --market-id <id> --outcome <name>` that prints the live open row (id, est,
 ts) or none. Until then the agent's rule is to grep journal/forecasts.jsonl instead of probing.
 
-## 2026-12-13T20:5xZ: forecast row lost to concurrent resolve.py (triggered tick)
+## 2026-12-13T20:5xZ: forecast row lost to concurrent resolve.py (triggered tick) — DONE (operator #56, 38d8da52: shared lock in core/jsonl_store.py; marked DEEP-2026-12-20)
 Triggered tick recorded forecast 786223073290 (funnel entry written) while a slow `core/resolve.py` (>120s, backgrounded) was still running; resolve then rewrote `journal/forecasts.jsonl` from its earlier read and dropped the row. Re-recorded as 72e178cae249. `funnel_check.py` now reports a dangling forecast_id that `funnel.py merge` will not remove (core keeps entries it does not name). Ask: forecast.py/resolve.py should share a lock (or resolve should re-read before write), and merge should allow dropping core entries whose forecast is gone.
