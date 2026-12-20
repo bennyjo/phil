@@ -8,7 +8,7 @@ walk-forward score from `python3 core/replay.py` improves.
 Contract: decide(row, state) -> None | {"side": "yes"|"no", "stake_usd": x}
 Optional fit(history) -> state for walk-forward-learned parameters.
 
-Rules (v3, 2026-09-02):
+Rules (v3, 2026-09-02; v5 2026-12-20 raises the edge floor to 0.03, E-2026-12-20-a):
   1. Both sides are candidates. Yes fills at the ask; No fills at 1 - bid.
      Edge = belief for the side minus its fill price.
   2. Bet only in the small-edge band 0.02 <= edge <= 0.07. Larger claimed
@@ -63,7 +63,7 @@ MIN_PRICE 0.30/0.45/0.50, MAX_PRICE 0.95, MIN_EDGE 0.015/0.025, MAX_EDGE
 when both qualify.
 """
 
-MIN_EDGE = 0.02
+MIN_EDGE = 0.03  # v5 (E-2026-12-20-a, I-20261220-0600-4): was 0.02
 MAX_EDGE = 0.07
 MIN_PRICE = 0.10
 MAX_PRICE = 0.90
