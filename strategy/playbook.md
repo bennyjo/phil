@@ -7219,6 +7219,10 @@ are separate markets with slugs `polyv2-<sport>-...` (the only 4 v2 rows in the 
   product-release), which halves every per-category read. From now on, file AI-model
   release-date rungs as `ai-model-release` and tag them `ai-release-mid`. Use
   `product-release` only for non-AI products.
+  BREACHED (RETRO-20261221-2210): the 14 Claude Opus/Sonnet 5.6 rows (Dec 20-21) were filed
+  under `ai-model-release` (3), `ai-release` (5) and `product-release` (4). `ai-release` is
+  not a valid label. Before each `forecast.py record` on an AI-model release/date rung, the
+  `--category` is `ai-model-release`, whatever the screener row or an earlier sibling row says.
 - **Gemini Carbon settled Yes Nov 10 (RETRO-20261110-1820).** 12 rows over 9 days, all below the mid
   and all worse than it (sum dBrier about +0.99). Each one cited the lack of a Google date or
   changelog entry, which is the negative-check pattern the clause above already rules out. This
