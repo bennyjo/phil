@@ -13,6 +13,14 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2026-12-21 (DEEP-2026-12-21): no operator note since 12-16. Asks 1 (UCSB, I-20261203-0600-8) and 2 (LMArena, I-20261216-0600-3) stand unchanged. New ask 3 below (YouTube Data API, I-20261221-0600-4).
+
+3. **I-20261221-0600-4 - approve the YouTube Data API v3 as the view-count source for video-views legs (data set; needs a key).**
+   - What: Google's official API; videos.list returns a video's statistics (viewCount) at 1 quota unit a call, 10,000 units/day free by default (developers.google.com/youtube/v3/determine_quota_cost). Needs a Google Cloud project and an API key (owner account); terms are Google's YouTube API Services terms, which the owner should read.
+   - Use: on MrBeast-style week-1 view ladders, read exact timestamped viewCount instead of the third-party RYD counter that 39 of 69 video-views notes cite (notes flag its lag), and fit the decay curve on exact points.
+   - Evidence: video-views has 61 settled and 8 open rows; it sits in edge-board family social-count, +0.0146 [-0.0014,+0.0305] on 215 rows (59 events), Noise.
+   - Expected effect on the primary: at most about -0.0003, no interval (small slice). Worst case: a key to manage and no accuracy gain, if the book already tracks the official count. Cost: free under default quota. If declined: video-views legs stay on RYD reads.
+
 Status 2026-12-20 (DEEP-2026-12-20): ask 1 (funnel_check in CYCLE.md, I-20261208-0600-4) is **actioned** by operator #55 (0be80a70); its blocked row E-2026-12-08-b is closed withdrawn and the idea closed kept, per the operator note. Operator #56 (38d8da52) answered the 2026-12-12 and 2026-12-13 proposals; both are marked DONE and I-20261212-0015-1 is closed kept. Open queue now: 1 = UCSB transcripts (I-20261203-0600-8), 2 = LMArena leaderboard (I-20261216-0600-3), both unchanged and unanswered. No new ask today: nothing found this round needs the owner. Research-floor report (operator item 2): `funnel_check --last 14` -> `funnel_check: 0 problem(s) in last 14 row(s)` (0 research-floor lines); rows_per_full over the last 28 FULLs 7.4286 (propose baseline).
 
 Status 2026-12-19 (DEEP-2026-12-19): no operator note since 12-07, so the three asks stand unchanged and in the same order. Ask 1's evidence has softened again: `funnel_check --last 14` -> `funnel_check: 0 problem(s) in last 14 row(s)` (4 on 12-18). It stays because the floor is still a playbook line that the hourly agent skipped on 12-17. No new data set is asked. A plumbing idea is held below the queue, not asked: I-20261219-0600-6 (record best-level bid and ask sizes in core/forecast.py for a queue-imbalance test, arXiv 1512.03492), expected effect under 0.0005.

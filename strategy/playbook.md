@@ -14,13 +14,13 @@ the last 7 days. Those sit at the end of the file. Settled narrative
 lives in `strategy/playbook-archive.md`. You do not need to read it
 per cycle.
 
-## What kinds of ideas work (weekly, DEEP-2026-12-14; replaced each Monday)
+## What kinds of ideas work (weekly, DEEP-2026-12-21; replaced each Monday)
 
-1. Estimation (100 written, 59 replayed, 57 dropped, 2 reserved PASS on their own merit: tight-cap05, mid10-cap05, both before 12-02): the 0.05 clip toward the mid on books up to 0.10 wide is still the one win. Twelve rounds of per-row refinements since (mid level both ways, family blends, veto/skip fields, horizon, repeat rows, fitted weights) landed within +/-0.0003 of it. Stop replaying recorded-field transforms unless they use a field or mechanism the log has never tried.
-2. Simplification (17 written, 9 kept, 4 dropped): still the best keep rate; do one a round.
-3. Info-source (17 written, 2 kept, the rest waiting on the owner or held): search operator-notes.md for an approved source before asking (api.weather.gov, FRED and Kalshi were already approved).
-4. Research-procedure, timing and coverage (30 written, 6 replayed, 1 kept) cannot be judged by a replay. They need forward measures (rows per FULL, cell rows per week, the primary itself). Two thirds of the primary's 30-day deficit sits in first-pass rows the hourly agent later supersedes, and that is where the next gain is: the live clip after E-2026-12-01-a closes (~12-31).
-5. This week's mix: no new recorded-field variant without a new field. Write at least one procedure or timing idea with a forward measure, one coverage idea, and one exits or execution idea (exits 0 of 4 tried, execution 1 of 4). The strategy/policy.py lever reopens when E-2026-12-04-a closes (~01-03).
+1. Estimation (142 written, 80 replayed, 76 dropped, 7 reserved checks, 2 PASS: tight-cap05, mid10-cap05): the 0.05 clip is still the only win. Four more transforms on 12-21 (revision step cap, thin-tight cap, absence-language, 0.50 prior) landed within +/-0.0001 of it, and the step cap was worse (+0.0011). Recorded-field transforms are exhausted until the clip is live; write one only for a field never used.
+2. Simplification (24 written, 12 kept, 5 dropped): best keep rate; one a round.
+3. Info-source (25 written, 2 kept, most waiting on the owner): check operator-notes.md for an approved source first (api.weather.gov, FRED, Kalshi are approved).
+4. Research-procedure, timing, coverage, selection, exits (57 written, 6 tried, 1 kept): forward-only, so they need a measure before they start. The gap to target is superseded first records (score.py 30d revised-away +0.0160 on 557 rows vs current +0.0007 on 1596); the live clip after E-2026-12-01-a (~12-31) is the next step, and knife-edge-mid (paired -0.0448, upper end 0) is the rule closest to binding.
+5. This week's mix: no new recorded-field variant; one coverage idea that feeds a near-binding shadow rule; one selection idea for the screener; one exits idea (0 of 6 exits ideas ever tried).
 
 ## Estimation-rule registry (DEEP-2026-10-23; binding, read every FULL)
 
