@@ -13,6 +13,8 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2026-12-23 (DEEP-2026-12-23): no operator note since 12-16, so the three asks stand unchanged (1 UCSB I-20261203-0600-8, 2 LMArena I-20261216-0600-3, 3 YouTube I-20261221-0600-4). No new ask. Held below the queue, not asked: I-20261223-0600-3, GDELT DOC 2.0 timeline volume for news-family legs (free, unrestricted use with citation, no key; at most about -0.0005 on the primary). Metaculus was considered and dropped on licence (I-20261223-0600-4).
+
 Status 2026-12-22 (DEEP-2026-12-22): no operator note since 12-16, so the three asks stand unchanged (1 UCSB I-20261203-0600-8, 2 LMArena I-20261216-0600-3, 3 YouTube I-20261221-0600-4). No new ask. Held below the queue, not asked: I-20261222-0600-7, Spain Ministry of the Interior historical turnout by definition (serves only Spanish turnout legs).
 
 Status 2026-12-21 (DEEP-2026-12-21): no operator note since 12-16. Asks 1 (UCSB, I-20261203-0600-8) and 2 (LMArena, I-20261216-0600-3) stand unchanged. New ask 3 below (YouTube Data API, I-20261221-0600-4).
