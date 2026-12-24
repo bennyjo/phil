@@ -5113,6 +5113,13 @@ resolved No.
   far-barrier underestimate: ETH 2350 (2.6% below day low, 7.7h) touch.py
   0.011 vs mid 0.059, touched (first: 8d1eb46b7c32, 2026-09-21). n=2, no
   rule; a third instance triggers a proposal for a jump term in touch.py.
+  Tally update RETRO-20261224-1615: HOOD HIGH $77.50 ebf06dffce25 breached
+  the generic-shade rule above (.354 -> .30 on "Christmas Eve half-day is
+  low-vol", no measured print) and touched on a +4.5% gap open (Dec 23
+  close 75.76, Dec 24 open 79.16), dBrier +0.367. **Pre-open single-stock
+  touch rows: read an overnight/24h or premarket quote before recording,
+  and quote it in the note; if none, say so.** The overnight-gap horizon
+  question is idea I-20261224-1615-1 (replay), not a rule.
 - **Validated-feed sweep, 10-06 retirement test already decided.** The
   test was "retire if no leg outside the Parcl set shows ask-edge >=
   min_edge". USGS '7' bucket 9a2944acc280 (Yes @0.12, own 0.16, edge
