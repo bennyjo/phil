@@ -138,26 +138,32 @@ PROB_FLOOR = 0.001
 Z95 = 1.96
 
 # First match wins, on the lowercased category. The category is free text, so a
-# few rows are surely misfiled. The rate is docs.polymarket.com/trading/fees for
-# the Polymarket category the family mostly lands in.
+# few rows are surely misfiled. The rate is docs.polymarket.com/trading/fees (table
+# read 2026-12-19) for the Polymarket category the family mostly lands in, judged
+# from the feeSchedule of a sample of each family's markets on the Gamma API. A
+# family that spans categories gets the majority rate: politics/geopolitics (0.01
+# ordinary politics; elections 0.05 and geopolitics 0 are the minority), news
+# (0.01, a thin majority), econ-print (housing-index is 0.05), countable-metric
+# (mixed, mostly 0.01) and earnings (some are 0.05 or fee-free). Crypto is 0.01:
+# the 0.05 BTC 5 and 15 minute up/down markets are not among its rows.
 FAMILIES = [
-    ("say-the-word", r"say-the-word|mention", 0.04),
-    ("social-count", r"postcount|post-count|social-media|video-views|youtube|views", 0.05),
+    ("say-the-word", r"say-the-word|mention", 0.01),
+    ("social-count", r"postcount|post-count|social-media|video-views|youtube|views", 0.01),
     ("sports-moneyline",
      r"moneyline|outright|set-winner|preseason|marathon"
      r"|^(soccer|tennis|ufc|mma|cricket|darts|motorsport|golf|esports|esports-lol)$", 0.05),
     ("sports-line", r"spreads|totals|props", 0.05),
-    ("econ-print", r"^econ|housing", 0.05),
-    ("earnings", r"earnings", 0.04),
-    ("commodities/fx/rates", r"commodit|^fx|^rates", 0.04),
-    ("crypto", r"crypto", 0.07),
-    ("equities", r"equit|stock", 0.04),
-    ("politics/geopolitics", r"politic|geopol|war-|chokepoint", 0.04),
-    ("news", r"^news", 0.05),
-    ("weather/quake", r"weather|earthquake", 0.05),
-    ("ai/tech", r"^ai-|tech|product-release|app-store", 0.04),
-    ("box-office/awards", r"box-office|awards|music", 0.05),
-    ("countable-metric", r"countable|corporate|net-worth", 0.05),
+    ("econ-print", r"^econ|housing", 0.01),
+    ("earnings", r"earnings", 0.01),
+    ("commodities/fx/rates", r"commodit|^fx|^rates", 0.05),
+    ("crypto", r"crypto", 0.01),
+    ("equities", r"equit|stock", 0.05),
+    ("politics/geopolitics", r"politic|geopol|war-|chokepoint", 0.01),
+    ("news", r"^news", 0.01),
+    ("weather/quake", r"weather|earthquake", 0.01),
+    ("ai/tech", r"^ai-|tech|product-release|app-store", 0.05),
+    ("box-office/awards", r"box-office|awards|music", 0.01),
+    ("countable-metric", r"countable|corporate|net-worth", 0.01),
 ]
 FAMILY_RES = [(name, re.compile(pattern), rate) for name, pattern, rate in FAMILIES]
 OTHER_FAMILY, OTHER_RATE = "other", 0.05
