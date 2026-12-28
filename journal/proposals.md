@@ -13,6 +13,8 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2026-12-28 (DEEP-2026-12-28): no operator note since 12-16, so the three asks stand unchanged (1 UCSB I-20261203-0600-8, 2 LMArena I-20261216-0600-3, 3 YouTube I-20261221-0600-4). No new ask. Held below the queue, not asked: I-20261228-0600-3, a recorded pre-move price (or move24h) field on forecast rows in core/forecast.py (protected) so a reversal-after-spike transform becomes replayable; at most -0.0005 on the moved>=10c cell, insufficient evidence to spend an ask slot. I-20261228-0600-8 (Deribit options-implied crypto distributions) held as well: crypto is a Noise cell and its terms are unread.
+
 Status 2026-12-27 (DEEP-2026-12-27): no operator note since 12-16, so the three asks stand unchanged (1 UCSB I-20261203-0600-8, 2 LMArena I-20261216-0600-3, 3 YouTube I-20261221-0600-4). No new ask: today's outside sources are methods (Atanasov et al. 2020 on incremental updating; Beygelzimer, Langford and Pennock on fractional Kelly) and a practitioner guide, not data sets. Agent decision: the Kalshi lookup rule is narrowed to econ-print, fear-greed and product-release rows (I-20261227-0600-5).
 
 Status 2026-12-26 (DEEP-2026-12-26): no operator note since 12-16, so the three asks stand unchanged (1 UCSB I-20261203-0600-8, 2 LMArena I-20261216-0600-3, 3 YouTube I-20261221-0600-4). No new ask. Held below the queue, not asked: I-20261226-0600-3, a maker-fill simulation in core/ledger.py (protected), revived on Burgi/Deng/Whelan's Kalshi maker-vs-taker evidence; guard only (bet ROI), and Phil placed 0 bets this round.

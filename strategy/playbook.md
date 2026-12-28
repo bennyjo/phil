@@ -14,13 +14,13 @@ the last 7 days. Those sit at the end of the file. Settled narrative
 lives in `strategy/playbook-archive.md`. You do not need to read it
 per cycle.
 
-## What kinds of ideas work (weekly, DEEP-2026-12-21; replaced each Monday)
+## What kinds of ideas work (weekly, DEEP-2026-12-28; replaced each Monday)
 
-1. Estimation (142 written, 80 replayed, 76 dropped, 7 reserved checks, 2 PASS: tight-cap05, mid10-cap05): the 0.05 clip is still the only win. Four more transforms on 12-21 (revision step cap, thin-tight cap, absence-language, 0.50 prior) landed within +/-0.0001 of it, and the step cap was worse (+0.0011). Recorded-field transforms are exhausted until the clip is live; write one only for a field never used.
-2. Simplification (24 written, 12 kept, 5 dropped): best keep rate; one a round.
-3. Info-source (25 written, 2 kept, most waiting on the owner): check operator-notes.md for an approved source first (api.weather.gov, FRED, Kalshi are approved).
-4. Research-procedure, timing, coverage, selection, exits (57 written, 6 tried, 1 kept): forward-only, so they need a measure before they start. The gap to target is superseded first records (score.py 30d revised-away +0.0160 on 557 rows vs current +0.0007 on 1596); the live clip after E-2026-12-01-a (~12-31) is the next step, and knife-edge-mid (paired -0.0448, upper end 0) is the rule closest to binding.
-5. This week's mix: no new recorded-field variant; one coverage idea that feeds a near-binding shadow rule; one selection idea for the screener; one exits idea (0 of 6 exits ideas ever tried).
+1. Estimation (186 written, 103 replayed, 98 dropped, 2 reserved PASS: tight-cap05, mid10-cap05): the 0.05 clip is still the only win. This week 12 more transforms (re-read step cap, wide-book mid, Kalshi blend, time-of-week widths, deviation band, global beta calibration) all landed within +/-0.0002 of it or worse; x-beta's reserved check was SHADOW. Recorded-field transforms are exhausted: write a new one only for a field never recorded before.
+2. Simplification (32 written, 14 kept, 6 dropped): still the best keep rate; one a round, but most now wait on the clip going live or on E-2026-12-08-a freeing the registry.
+3. Info-source (33 written, 2 kept, 1 declined, most waiting on the owner): the queue (UCSB, LMArena, YouTube) has had no answer since 12-16; hold new data-set asks to ones that serve a Real or Negative cell.
+4. Forward-only kinds (research-procedure, timing, coverage, selection, exits, execution: 81 written, 9 tried, 3 kept): untested because the 3 experiment slots are full; exits (8 written) and coverage (11) have never been tried.
+5. This week's mix: once E-2026-12-01-a closes (~12-31), the first free slot makes the clip live; then one timing idea (re-read bad first passes, I-20261227-0600-8) as the next experiment; one exits or coverage idea a round; no new recorded-field variant.
 
 ## Estimation-rule registry (DEEP-2026-10-23; binding, read every FULL)
 
