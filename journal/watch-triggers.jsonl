@@ -442,3 +442,4 @@
 {"utc": "2026-12-28T00:52:42Z", "kind": "new_market", "key": "newmarket:8083677", "market_id": "8083677", "detail": "created 2026-12-28T00:37:39.37138Z, liquidity 5916 (floor 5000)"}
 {"utc": "2026-12-28T00:52:42Z", "kind": "new_market", "key": "newmarket:8083671", "market_id": "8083671", "detail": "created 2026-12-28T00:36:46.433931Z, liquidity 19818 (floor 5000)"}
 {"utc": "2026-12-28T00:52:42Z", "kind": "new_market", "key": "newmarket:8083670", "market_id": "8083670", "detail": "created 2026-12-28T00:36:46.132695Z, liquidity 12663 (floor 5000)"}
+{"utc": "2026-12-28T01:37:56Z", "kind": "new_market", "key": "newmarket:8083992", "market_id": "8083992", "detail": "created 2026-12-28T01:22:38.387627Z, liquidity 82781 (floor 5000)"}
