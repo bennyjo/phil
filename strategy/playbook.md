@@ -7553,3 +7553,20 @@ the family is interpretive, forecast-only.
 - **Touch rule is now symmetric** (I-20261215-0600-6): `touch.py --mid` prints `p_rule` = mid + 0.5 x (raw - mid) on BOTH sides of the mid; before today raw was recorded unshaded whenever it sat at or below the mid. Record `p_rule` as before. Evidence: `touch-replay PASS: candidate - current -0.0048 (95% -0.0074 to -0.0025), 1652 changed rows on 283 paths, holdout -0.0106`. Window example: BTC $45k dip Dec 14 (32193dfb1ea6) raw .07 vs mid .12 touched; the new rule records .095.
 - **two-source tagging is open and unused**: the registry row allows `--rule two-source` from 2026-12-12T04:30Z, but no row has been tagged since (0 tags; one `rule view (two-source)` note on 12-13). E-2026-12-08-a needs 10 events in its 40-day window (to ~01-17) and has 0. When a row has two independent sources and the rule value differs from your raw, tag it as the registry row says.
 - **Signal tag** (I-20261215-0600-2): see Live rules. A label only.
+
+## 2026-12-28 10:15Z: military-action deadline markets: don't fade posture with denials (RETRO-20261228-1015; bet policy, no registry slot)
+
+Evidence: `0d6c8437a892` (US x Cuba clash, No @0.796, P(Yes) .12 vs book .20) lost
+-$5 when the US struck Havana on Dec 28; the three Cuba forecast rows
+(.05/.08/.12) all sat below the book and all scored market-better. The rationale
+listed official statements ("not imminent", "next couple of weeks", diplomacy)
+against reported capability in motion (NYT strike planning with named targets,
+blockade, ship off the coast, Guantanamo reinforcement, Venezuela precedent).
+
+Rule: a bet AGAINST a US use-of-force / strike market inside ~2 weeks of its
+deadline needs a fact that closes the Yes path (agreement signed, assets
+withdrawn, operation publicly called off). Leader or Pentagon downplaying is not
+such a fact while credible outlets report active planning and forces are in
+position; in that state record the forecast at or near the mid and skip the bet
+(skip reason market-agrees). This moves no recorded probability by rule; it
+gates bets only. Revisit at n>=5 military-action settlements.
