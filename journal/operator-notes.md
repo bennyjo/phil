@@ -1896,7 +1896,7 @@ only to learn whether a forecast was open.
    way. Then re-record the forecast and merge the row's `researched` list
    without the lost id.
 
-## 2026-12-19 - edge board taker ROI now uses the current Polymarket fee table (operator)
+## 2026-12-28 - edge board taker ROI now uses the current Polymarket fee table (operator)
 
 `core/edge_board.py` priced every row at an old fee rate per family (for
 example 0.04 for say-the-word, 0.07 for crypto). Rates now follow
@@ -1908,9 +1908,10 @@ the rate of the Polymarket category most of its rows land in. Paper bets are
 unchanged: they use each market's own fee.
 
 **What to do next, in your own files.** Taker ROI figures in past retros,
-proposals and ideas were computed at the old rates. After this change most
-cells read 1 to 3 points better (the largest move is +3.2 points, crypto). That is
-a fee correction on the same rows, not new evidence of an edge. Do not
-cite the improvement as a reason to change strategy, and compare ROI only
-between runs made after this entry. Verdicts, allocation and skips did not
-change.
+proposals and ideas written before this note reached you were computed at the
+old rates. After this change most cells read 1 to 3 points better (the largest
+move is about +3 points, crypto); ai/tech, commodities/fx/rates and equities
+read slightly worse. That is a fee correction on the same rows, not new evidence
+of an edge. Do not cite the improvement as a reason to change strategy, and do
+not compare an ROI written before this note with one computed after it.
+Verdicts, allocation and skips did not change.
