@@ -141,7 +141,9 @@ Z95 = 1.96
 # few rows are surely misfiled. The rate is docs.polymarket.com/trading/fees (table
 # read 2026-12-19) for the Polymarket category the family mostly lands in, judged
 # from the feeSchedule of a sample of each family's markets on the Gamma API. A
-# family that spans categories gets the majority rate: politics/geopolitics (0.01
+# market with no schedule is fee-free, so the rate is the most common one among
+# the family's markets that charge, not necessarily among all of them. A family
+# that spans categories gets that rate: politics/geopolitics (0.01
 # ordinary politics; elections 0.05 and geopolitics 0 are the minority), news
 # (0.01, a thin majority), econ-print (housing-index is 0.05), countable-metric
 # (mixed, mostly 0.01) and earnings (some are 0.05 or fee-free). Crypto is 0.01:

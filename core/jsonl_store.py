@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One lock and one atomic rewrite for journal/forecasts.jsonl and journal/ledger.jsonl.
+"""One lock for the append-and-rewrite JSONL files, and one atomic rewrite for two.
 
 PROTECTED CORE - the trading agent must not edit files under core/.
 
@@ -10,7 +10,10 @@ minutes fetching markets, then wrote its early copy back, so forecast
 network calls first, without the lock, then takes the lock, reads the file
 again, decides on those rows, and writes.
 
-The lock is flock() on the journal directory itself, so no lock file exists to
+core/funnel.py takes the same lock for strategy/funnel.jsonl (operator,
+2026-12-28); it has its own rewrite, which keeps untouched lines byte for byte.
+
+The lock is flock() on the file's directory itself, so no lock file exists to
 commit or to go stale, and the kernel drops the lock when its holder dies. Hold
 it only for a read and a write, never across a network call. Readers need no
 lock: a rewrite replaces the file in one step.

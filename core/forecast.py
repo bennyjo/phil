@@ -48,8 +48,9 @@ Usage:
             [--confirm-extreme] [--supersede] \
             [--rule half-gap-below-mid --raw-prob 0.70]
   check:  python3 core/forecast.py check --market-id 123 --outcome Yes
-            read-only: prints the live open forecast `record` would refuse to
-            duplicate (id, est_prob, ts), or null when there is none
+            read-only: prints every live open forecast on this market+outcome
+            (id, est_prob, ts), oldest first; `record` refuses when the list
+            is not empty, and --supersede replaces the first
   status: python3 core/forecast.py status
 """
 import argparse
@@ -110,18 +111,19 @@ def cmd_status(rows):
     }, indent=2))
 
 
-def live_forecast(rows, market_id, outcome):
-    """The market+outcome's one live open row, or None."""
-    return next((r for r in rows
-                 if r["market_id"] == market_id and r["outcome"] == outcome
-                 and r["status"] == "open" and not r.get("superseded_by")), None)
+def live_forecasts(rows, market_id, outcome):
+    """The market+outcome's live open rows, oldest first. There should be one,
+    but the journal holds pairs with several."""
+    return [r for r in rows
+            if r["market_id"] == market_id and r["outcome"] == outcome
+            and r["status"] == "open" and not r.get("superseded_by")]
 
 
 def cmd_check(args, rows):
-    live = live_forecast(rows, args.market_id, args.outcome)
     print(json.dumps({
         "market_id": args.market_id, "outcome": args.outcome,
-        "open_forecast": live and {k: live[k] for k in ("id", "est_prob", "ts")},
+        "open_forecasts": [{k: r[k] for k in ("id", "est_prob", "ts")}
+                           for r in live_forecasts(rows, args.market_id, args.outcome)],
     }, indent=2))
 
 
@@ -173,8 +175,9 @@ def rule_state(args, rows):
 
 
 def superseded_row(args, rows, est):
-    """The live row this record replaces, None for a first one; exits on a refusal."""
-    old = live_forecast(rows, args.market_id, args.outcome)
+    """The live row this record replaces (the oldest, if several), None for a
+    first one; exits on a refusal."""
+    old = next(iter(live_forecasts(rows, args.market_id, args.outcome)), None)
     if old and not args.supersede:
         sys.exit("REJECTED: already have an open forecast on this market+outcome "
                  "(a materially changed read may supersede it: --supersede)")

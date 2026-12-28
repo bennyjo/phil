@@ -31,6 +31,17 @@ GAMMA = {"question": "Will it happen?", "slug": "q", "endDate": "2026-10-30T00:0
          "feeSchedule": {"rate": 0.05, "exponent": 1, "takerOnly": True, "rebateRate": 0.15}}
 BOOK = {"bid": 0.39, "ask": 0.40, "asks": [(0.40, 1000.0)], "min_order_size": 5.0}
 FREE = dict(GAMMA, feesEnabled=False)
+NOTES = [
+    {"id": 48120, "marketId": 2772252, "state": "success",
+     "txTimestamp": "2026-12-18T17:35:21.189348Z",
+     "content": "We're aware of the dispute on this market. If a clarification is "
+                "to be issued, it will be at 2:00 PM ET on December 18, 2026."},
+    {"id": 48122, "marketId": 2772252, "state": "success",
+     "txTimestamp": "2026-12-18T19:01:15.905002Z",
+     "content": "Per the rules, \u201cA qualifying death must show the specified "
+                "character dead on screen, or otherwise that character\u2019s death "
+                "must clearly be stated to have occurred, even if offscreen\u2026"},
+]
 
 
 def book(*asks):
@@ -45,21 +56,76 @@ class Place(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.path = pathlib.Path(self.tmp.name) / "ledger.jsonl"
         self.skips = pathlib.Path(self.tmp.name) / "v2-bet-skips.jsonl"
+        self.notes = []  # what Gamma's market-clarifications answers
         for p in (mock.patch.object(ledger, "LEDGER", self.path),
                   mock.patch.object(ledger, "V2_BET_SKIPS", self.skips)):
             p.start()
             self.addCleanup(p.stop)
 
-    def place(self, stake, book=BOOK, market=GAMMA, market_id="1"):
+    def place(self, stake, book=BOOK, market=GAMMA, market_id="1", extra=()):
+        self.market_id = market_id
         argv = ["ledger.py", "place", "--market-id", market_id, "--outcome", "Yes",
                 "--est-prob", "0.6", "--stake", str(stake), "--category", "test",
-                "--edge-class", "other", "--rationale", "test"]
+                "--edge-class", "other", "--rationale", "test", *extra]
         with mock.patch.object(sys, "argv", argv), \
                 mock.patch.object(ledger.pmapi, "gamma_market", lambda _id: market), \
                 mock.patch.object(ledger.pmapi, "book_quote", lambda _t: book), \
+                mock.patch.object(ledger.pmapi, "get_json", self.gamma_notes), \
                 contextlib.redirect_stdout(io.StringIO()):
             ledger.main()
         return json.loads(self.path.read_text().splitlines()[-1])
+
+    def gamma_notes(self, url, params=None):
+        # Gamma ignores a parameter it does not know and answers with other
+        # markets' notes, so the request itself has to be right.
+        self.assertEqual(url, "https://gamma-api.polymarket.com/market-clarifications")
+        self.assertEqual(params["market_id"], self.market_id)
+        return list(self.notes)
+
+    def test_a_note_published_later_under_a_lower_id_is_not_skipped(self):
+        # Gamma's notes for market 3071800, read 2026-12-28, content trimmed.
+        notice = {"id": 21908, "state": "success",
+                  "txTimestamp": "2026-09-15T22:20:40.117869Z",
+                  "content": "We're aware of the dispute on this market."}
+        ruling = {"id": 21906, "state": "success",
+                  "txTimestamp": "2026-09-15T23:31:50.232579Z",
+                  "content": "Per the rules, \"This market will resolve to 'Yes' if\""}
+        self.notes = [ruling, notice]
+        with self.assertRaises(SystemExit) as caught:
+            self.place(5, market=FREE, extra=("--read-clarification", "21908"))
+        self.assertIn("--read-clarification 21906", str(caught.exception))
+        self.assertFalse(self.path.exists())
+
+    def test_a_clarified_market_takes_a_bet_only_once_the_newest_note_is_read(self):
+        # The ask: read Polymarket's rule clarifications for a market before
+        # betting on it. NOTES are Gamma's, read 2026-12-28 for market 2772252
+        # (newest first as served, fields and first note trimmed).
+        def rejected(*extra):
+            with self.assertRaises(SystemExit) as caught:
+                self.place(5, market=FREE, extra=extra)
+            self.assertFalse(self.path.exists())
+            return str(caught.exception)
+        first, second = NOTES
+        self.notes = [second, first]
+        text = rejected()
+        self.assertLess(text.index("We're aware of the dispute"),
+                        text.index("A qualifying death must show"))
+        self.assertIn("--read-clarification 48122", text)
+        rejected("--read-clarification", "48120")  # posted before the newest
+        self.place(5, market=FREE, extra=("--read-clarification", "48122"))
+
+    def test_a_cancelled_clarification_asks_for_nothing(self):
+        # Only notes Polymarket published count; "cancelled" is a documented state.
+        self.notes = [dict(NOTES[0], state="cancelled")]
+        self.assertEqual(self.place(5, market=FREE)["shares"], 12.5)
+
+    def test_no_bet_when_the_clarifications_cannot_be_read(self):
+        def down(_url, _params=None):
+            raise RuntimeError("HTTP Error 503")
+        with mock.patch.object(ledger.pmapi, "clarifications", down), \
+                self.assertRaisesRegex(SystemExit, "cannot read"):
+            self.place(5, market=FREE)
+        self.assertFalse(self.path.exists())
 
     def test_taker_fee_comes_out_of_the_stake(self):
         # docs.polymarket.com/trading/fees: "fee = C x feeRate x p x (1 - p)";

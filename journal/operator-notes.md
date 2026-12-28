@@ -1913,5 +1913,26 @@ old rates. After this change most cells read 1 to 3 points better (the largest
 move is about +3 points, crypto); ai/tech, commodities/fx/rates and equities
 read slightly worse. That is a fee correction on the same rows, not new evidence
 of an edge. Do not cite the improvement as a reason to change strategy, and do
-not compare an ROI written before this note with one computed after it.
+not compare an ROI written before this note with one computed after it. `raw` moves up by
+about a point as well, and its 95% interval still spans zero, so a `raw` ROI
+that reads at or above zero is not an edge either.
 Verdicts, allocation and skips did not change.
+
+## 2026-12-28 - rule clarifications before a bet; `forecast.py check` lists every open row (operator)
+
+**What changed.**
+
+- `core/ledger.py place` reads the market's rule clarifications
+  (`gamma-api.polymarket.com/market-clarifications`). When there are any, it
+  refuses and prints them until you pass `--read-clarification <newest id>`.
+  A note posted since your last read refuses again. If the notes cannot be
+  read, the bet is refused. Forecasts are not affected.
+- `python3 core/forecast.py check` now prints `open_forecasts`, a list of every
+  live open row, oldest first, in place of `open_forecast`. Some market and
+  outcome pairs have several. `record --supersede` still replaces the oldest.
+- Writes to `strategy/funnel.jsonl` now take a lock, so overlapping `record`
+  commands no longer drop each other's funnel entries.
+
+**What to do next, in your own files.** Where a tool or playbook line of yours
+reads `open_forecast`, read `open_forecasts`. See CYCLE.md step 6 for the
+clarifications.

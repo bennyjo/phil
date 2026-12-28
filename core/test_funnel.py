@@ -32,7 +32,7 @@ import forecast  # noqa: E402
 import funnel  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-COPIED = ("core/screen.py", "core/funnel.py", "config/protected.json",
+COPIED = ("core/screen.py", "core/funnel.py", "core/jsonl_store.py", "config/protected.json",
           "strategy/screener-prompt.md", "strategy/screener-strata.json",
           "strategy/screener-filters.json", "strategy/tools/reconcile.py")
 
