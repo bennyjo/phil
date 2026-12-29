@@ -10,11 +10,13 @@ fetches. Each Overlap test reproduces one such overlap with no timing in it:
 the stubbed market fetch of one command runs the other command to completion.
 The Lock tests pin the rest of the contract: each writer reads again once it
 holds the lock, and a killed holder blocks nobody. Nothing touches the network
-or the real journal. CI runs it on every push.
+or the real journal. CI runs it on every push. FunnelLock does the same for
+strategy/funnel.jsonl.
 
 Usage: python3 core/test_write_lock.py
 """
 import contextlib
+import datetime as dt
 import fcntl
 import io
 import json
@@ -64,6 +66,7 @@ class Journal(unittest.TestCase):
                   mock.patch.object(funnel, "WATCH_TRIGGERS", self.journal / "fires.jsonl"),
                   mock.patch.object(pmapi, "gamma_market", self.fetch),
                   mock.patch.object(pmapi, "book_quote", lambda _t: BOOK),
+                  mock.patch.object(pmapi, "clarifications", lambda _id: []),
                   mock.patch.dict(os.environ, {"PHIL_RUNNER": "test"})):
             p.start()
             self.addCleanup(p.stop)
@@ -174,6 +177,81 @@ class Overlap(Journal):
         self.assertEqual(list(self.rows(self.ledger)), added)
 
 
+    def test_a_row_settled_while_resolve_fetches_is_left_alone(self):
+        # Review of PR 56, finding 4: nothing failed with resolve's open-status
+        # check removed.
+        self.record("1")
+        self.place("1")
+        self.closed.add("1")
+        other = []
+
+        def another_resolve():
+            self.settle()
+            other.append(self.snapshot())
+        self.during_fetch["1"] = another_resolve
+        out = self.settle()
+        self.assertEqual(self.snapshot(), other[0])
+        self.assertIn("resolve: settled 0 of 1", out)
+        self.assertIn("forecasts settled 0 ", out)
+
+    def test_a_reader_of_a_file_being_rewritten_never_sees_a_part_of_it(self):
+        # Review of PR 56, finding 4: a plain rewrite in place passed every test.
+        self.record("1")
+        self.closed.add("1")
+        before = self.forecasts.read_text()
+        with self.forecasts.open() as reader:
+            self.settle()
+            self.assertEqual(reader.read(), before)
+        self.assertNotEqual(self.forecasts.read_text(), before)
+
+
+class FunnelLock(Journal):
+    """Every funnel writer locks strategy/, then reads, then writes (review of
+    PR 56, finding 7: nine overlapping records left one funnel entry)."""
+
+    def setUp(self):
+        super().setUp()
+        self.cycle = funnel.open_row(dt.datetime.now(dt.timezone.utc), "test", {})
+
+    def land_at_lock(self):
+        """Add another process's entry just before this one gets the funnel lock."""
+        real, landed = fcntl.flock, []
+
+        def flock(fd, op):
+            if not landed and os.path.samestat(os.fstat(fd), self.funnel.parent.stat()):
+                row = json.loads(self.funnel.read_text())
+                row["researched"].append({"forecast_id": "foreign"})
+                self.funnel.write_text(json.dumps(row) + "\n")
+                landed.append(op)
+            return real(fd, op)
+        patch = mock.patch.object(fcntl, "flock", flock)
+        patch.start()
+        self.addCleanup(patch.stop)
+        return landed
+
+    def researched(self):
+        row = json.loads(self.funnel.read_text())
+        return [e.get("forecast_id") for e in row["researched"]]
+
+    def test_record(self):
+        landed = self.land_at_lock()
+        fid = self.record("1")
+        self.assertEqual(landed, [fcntl.LOCK_EX])
+        self.assertEqual(self.researched(), ["foreign", fid])
+
+    def test_prepare_run_again(self):
+        landed = self.land_at_lock()
+        funnel.open_row(dt.datetime.now(dt.timezone.utc), "test", {"screened": 3})
+        self.assertEqual(landed, [fcntl.LOCK_EX])
+        self.assertEqual(self.researched(), ["foreign"])
+
+    def test_merge(self):
+        landed = self.land_at_lock()
+        funnel.update_row(self.cycle, {"mode": "normal"})
+        self.assertEqual(landed, [fcntl.LOCK_EX])
+        self.assertEqual(self.researched(), ["foreign"])
+
+
 class Lock(Journal):
     """Every writer locks the journal directory, then reads, then writes."""
 
@@ -195,7 +273,7 @@ class Lock(Journal):
         return taken
 
     def assert_kept(self, path, taken, *ids):
-        self.assertEqual(taken, [(True, fcntl.LOCK_EX)])
+        self.assertEqual([op for on_journal, op in taken if on_journal], [fcntl.LOCK_EX])
         self.assertEqual(set(self.rows(path)), {*ids, "foreign"})
 
     def test_record(self):
@@ -260,37 +338,47 @@ class Check(Journal):
         before = self.snapshot()
         self.assertEqual(self.check(market_id, outcome),
                          {"market_id": market_id, "outcome": outcome,
-                          "open_forecast": expected})
+                          "open_forecasts": expected})
         self.assertEqual(self.snapshot(), before)
 
     def test_no_row_and_no_file(self):
-        self.assert_check("1", None)
+        self.assert_check("1", [])
         self.record("2")
-        self.assert_check("1", None)
-        self.assert_check("2", None, outcome="No")
+        self.assert_check("1", [])
+        self.assert_check("2", [], outcome="No")
 
     def test_open_row(self):
         fid = self.record("1", "0.55")
-        self.assert_check("1", {"id": fid, "est_prob": 0.55,
-                                "ts": self.rows(self.forecasts)[fid]["ts"]})
+        self.assert_check("1", [{"id": fid, "est_prob": 0.55,
+                                 "ts": self.rows(self.forecasts)[fid]["ts"]}])
+
+    def test_every_live_row_is_listed_oldest_first(self):
+        # Review of PR 56, finding 2: market 5194672 Yes held 0.98 and 0.25, and
+        # check showed only the older one.
+        live = [{"id": "2f44af6c54bd", "est_prob": 0.98, "ts": "2026-10-02T22:17:39Z"},
+                {"id": "3efa06a90e09", "est_prob": 0.25, "ts": "2026-10-14T10:20:02Z"}]
+        self.forecasts.write_text("".join(
+            json.dumps(dict(r, market_id="5194672", outcome="Yes", status="open")) + "\n"
+            for r in live))
+        self.assert_check("5194672", live)
 
     def test_superseded_row_gives_way_to_the_live_one(self):
         self.record("1", "0.55")
         new = self.record("1", "0.65", "--supersede")
-        self.assert_check("1", {"id": new, "est_prob": 0.65,
-                                "ts": self.rows(self.forecasts)[new]["ts"]})
+        self.assert_check("1", [{"id": new, "est_prob": 0.65,
+                                 "ts": self.rows(self.forecasts)[new]["ts"]}])
 
     def test_superseded_row_alone_is_not_live(self):
         old = self.record("1")
         row = self.rows(self.forecasts)[old]
         self.forecasts.write_text(json.dumps(dict(row, superseded_by="gone")) + "\n")
-        self.assert_check("1", None)
+        self.assert_check("1", [])
 
     def test_settled_row(self):
         self.record("1")
         self.closed.add("1")
         self.settle()
-        self.assert_check("1", None)
+        self.assert_check("1", [])
 
 
 if __name__ == "__main__":

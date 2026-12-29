@@ -27,7 +27,7 @@ import tempfile
 import unittest
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-COPIED = ("core/screen.py", "core/funnel.py", "config/protected.json",
+COPIED = ("core/screen.py", "core/funnel.py", "core/jsonl_store.py", "config/protected.json",
           "strategy/screener-prompt.md", "strategy/screener-strata.json",
           "strategy/screener-filters.json")
 NOW = dt.datetime(2026, 11, 30, 12, 0, tzinfo=dt.timezone.utc)

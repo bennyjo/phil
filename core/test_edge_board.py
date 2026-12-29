@@ -132,7 +132,38 @@ class Maths(unittest.TestCase):
                                  ("soccer-transfer", "other"),
                                  ("econ-cpi", "econ-print"),
                                  ("Crypto-Touch", "crypto"),
-                                 ("geopolitics-military", "politics/geopolitics")]:
+                                 ("geopolitics-military", "politics/geopolitics"),
+                                 # Review of PR 57, can wait 3: the fee test pins
+                                 # rates, so these pin the patterns that pick them.
+                                 # Categories are ones the journal holds.
+                                 ("fed-mention", "say-the-word"),
+                                 ("social-media-postcount", "social-count"),
+                                 ("nfl-props", "sports-line"),
+                                 ("housing-index", "econ-print"),
+                                 ("earnings-beat", "earnings"),
+                                 ("rates-touch", "commodities/fx/rates"),
+                                 ("corporate-crypto", "crypto"),
+                                 ("stock-close", "equities"),
+                                 ("war-airspace", "politics/geopolitics"),
+                                 ("news", "news"),
+                                 ("earthquake-count", "weather/quake"),
+                                 ("app-store-rank", "ai/tech"),
+                                 ("music-chart", "box-office/awards"),
+                                 ("corporate-treasury", "countable-metric"),
+                                 # one plain case for each pattern that no other
+                                 # alternative would also match
+                                 ("say-the-word", "say-the-word"),
+                                 ("ufc-postcount", "social-count"),
+                                 ("politics-general", "politics/geopolitics"),
+                                 ("commodities", "commodities/fx/rates"),
+                                 ("countable-metric", "countable-metric"),
+                                 ("weather", "weather/quake"),
+                                 ("box-office", "box-office/awards"),
+                                 ("ai-leaderboard", "ai/tech"),
+                                 ("equities", "equities"),
+                                 ("fake-news", "other"),
+                                 ("nba-award", "other"),
+                                 ("gas-price", "other")]:
             self.assertEqual(edge_board.family_of({"category": category}), family, category)
 
     def test_fee_rates_pin_the_published_table(self):

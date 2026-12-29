@@ -27,7 +27,7 @@ import unittest
 from unittest import mock
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-SEED = ("core/lease.py", "core/screen.py", "core/funnel.py", "config/protected.json")
+SEED = ("core/lease.py", "core/screen.py", "core/funnel.py", "core/jsonl_store.py", "config/protected.json")
 LEASE_FILE = "journal/lease.json"
 # The command core/lease.py's docstring gives for moving the lease to its
 # branch; setUp runs it as written, so the documented command stays tested.

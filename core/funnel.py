@@ -63,6 +63,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import jsonl_store  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FUNNEL = ROOT / "strategy" / "funnel.jsonl"
 FORECASTS = ROOT / "journal" / "forecasts.jsonl"
@@ -89,13 +92,20 @@ def _parse_ts(value):
         return None
 
 
+def _locked():
+    """Every writer reads and writes the funnel inside this, so overlapping
+    commands cannot drop each other's entries."""
+    FUNNEL.parent.mkdir(parents=True, exist_ok=True)
+    return jsonl_store.locked(FUNNEL)
+
+
 def _lines():
     return FUNNEL.read_text().splitlines() if FUNNEL.is_file() else []
 
 
 def _write(lines):
-    """Replace the file atomically. Untouched lines keep their exact bytes."""
-    FUNNEL.parent.mkdir(parents=True, exist_ok=True)
+    """Replace the file atomically. Untouched lines keep their exact bytes.
+    Call only inside _locked()."""
     fd, tmp = tempfile.mkstemp(dir=FUNNEL.parent, prefix=".funnel-")
     with os.fdopen(fd, "w") as fh:
         fh.write("".join(line + "\n" for line in lines))
@@ -156,23 +166,24 @@ def open_row(now, runner, fields):
     `fields` are core fields (the pool and screener counts). Returns the
     row's cycle stamp, the key every later update names.
     """
-    lines = _lines()
-    found = _find(lines, lambda row: row.get("opened_by") == OPENED_BY)
-    if found:
-        i, row = found
-        opened = _parse_ts(row.get("cycle"))
-        if (row.get("runner") == runner and opened is not None
-                and dt.timedelta(0) <= now - opened <= REOPEN_WINDOW):
-            row.update(fields)
-            lines[i] = json.dumps(row)
-            _write(lines)
-            return row["cycle"]
-    cycle = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    row = {"cycle": cycle, "strategy_rev": strategy_rev(), "tick_type": "FULL",
-           "runner": runner, **fields, "researched": [], "opened_by": OPENED_BY}
-    lines.append(json.dumps(row))
-    _write(lines)
-    return cycle
+    with _locked():
+        lines = _lines()
+        found = _find(lines, lambda row: row.get("opened_by") == OPENED_BY)
+        if found:
+            i, row = found
+            opened = _parse_ts(row.get("cycle"))
+            if (row.get("runner") == runner and opened is not None
+                    and dt.timedelta(0) <= now - opened <= REOPEN_WINDOW):
+                row.update(fields)
+                lines[i] = json.dumps(row)
+                _write(lines)
+                return row["cycle"]
+        cycle = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        row = {"cycle": cycle, "strategy_rev": strategy_rev(), "tick_type": "FULL",
+               "runner": runner, **fields, "researched": [], "opened_by": OPENED_BY}
+        lines.append(json.dumps(row))
+        _write(lines)
+        return cycle
 
 
 def recent_fire(now):
@@ -199,33 +210,34 @@ def record_forecast(now, runner, entry):
     """Add a recorded forecast to this cycle's core-opened row. Returns the
     row's cycle stamp. `entry` must carry `forecast_id`; see the docstring
     for which row it lands in."""
-    lines = _lines()
-    fire_ts, keys = recent_fire(now)
-    found = _find(lines, lambda row: row.get("opened_by") in CORE_OPENERS
-                  and row.get("runner") == runner)
-    if found:
-        i, row = found
-        opened = _parse_ts(row.get("cycle"))
-        if (opened is not None and dt.timedelta(0) <= now - opened <= REOPEN_WINDOW
-                and (fire_ts is None or opened >= fire_ts)):
-            researched = row.get("researched")
-            if not isinstance(researched, list):
-                researched = []
-            if str(entry["forecast_id"]) not in _fid_text(researched):
-                researched.append(entry)
-            row["researched"] = researched
-            lines[i] = json.dumps(row)
-            _write(lines)
-            return row["cycle"]
-    cycle = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    row = {"cycle": cycle, "strategy_rev": strategy_rev(),
-           "tick_type": "TRIGGERED" if fire_ts else "UNKNOWN", "runner": runner}
-    if keys:
-        row["trigger"] = keys
-    row.update({"researched": [entry], "opened_by": RECORDED_BY})
-    lines.append(json.dumps(row))
-    _write(lines)
-    return cycle
+    with _locked():
+        lines = _lines()
+        fire_ts, keys = recent_fire(now)
+        found = _find(lines, lambda row: row.get("opened_by") in CORE_OPENERS
+                      and row.get("runner") == runner)
+        if found:
+            i, row = found
+            opened = _parse_ts(row.get("cycle"))
+            if (opened is not None and dt.timedelta(0) <= now - opened <= REOPEN_WINDOW
+                    and (fire_ts is None or opened >= fire_ts)):
+                researched = row.get("researched")
+                if not isinstance(researched, list):
+                    researched = []
+                if str(entry["forecast_id"]) not in _fid_text(researched):
+                    researched.append(entry)
+                row["researched"] = researched
+                lines[i] = json.dumps(row)
+                _write(lines)
+                return row["cycle"]
+        cycle = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        row = {"cycle": cycle, "strategy_rev": strategy_rev(),
+               "tick_type": "TRIGGERED" if fire_ts else "UNKNOWN", "runner": runner}
+        if keys:
+            row["trigger"] = keys
+        row.update({"researched": [entry], "opened_by": RECORDED_BY})
+        lines.append(json.dumps(row))
+        _write(lines)
+        return cycle
 
 
 def update_row(cycle, fields, core=False):
@@ -240,22 +252,23 @@ def update_row(cycle, fields, core=False):
             raise ValueError(f"core-owned field(s) {owned} - core measures these")
     if "researched" in fields:
         _check_researched(fields["researched"])
-    lines = _lines()
-    found = _find(lines, _core_row(cycle))
-    if found is None:
-        raise KeyError(f"no core-opened funnel row for cycle {cycle}")
-    i, row = found
-    if not core and "researched" in fields:
-        named = _fid_text(fields["researched"])
-        old = row.get("researched")
-        kept = [e for e in (old if isinstance(old, list) else [])
-                if isinstance(e, dict) and e.get("recorded_by") == RECORDED_BY
-                and str(e.get("forecast_id")) not in named and not _lost(e)]
-        fields = {**fields, "researched": fields["researched"] + kept}
-    row.update(fields)
-    lines[i] = json.dumps(row)
-    _write(lines)
-    return row
+    with _locked():
+        lines = _lines()
+        found = _find(lines, _core_row(cycle))
+        if found is None:
+            raise KeyError(f"no core-opened funnel row for cycle {cycle}")
+        i, row = found
+        if not core and "researched" in fields:
+            named = _fid_text(fields["researched"])
+            old = row.get("researched")
+            kept = [e for e in (old if isinstance(old, list) else [])
+                    if isinstance(e, dict) and e.get("recorded_by") == RECORDED_BY
+                    and str(e.get("forecast_id")) not in named and not _lost(e)]
+            fields = {**fields, "researched": fields["researched"] + kept}
+        row.update(fields)
+        lines[i] = json.dumps(row)
+        _write(lines)
+        return row
 
 
 def cmd_merge(args):

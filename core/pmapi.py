@@ -47,6 +47,27 @@ def gamma_market(market_id):
     return get_json(f"{GAMMA}/markets/{market_id}")
 
 
+# docs.polymarket.com/api-reference/markets/list-market-clarifications: "the
+# notes that resolve ambiguity in how a market settles". The market record's
+# description does not reliably include them.
+UNPUBLISHED_NOTE_STATES = {"failed", "cancelled"}
+
+
+def clarification_time(note):
+    """When a note was published: on chain, or when created if not there yet."""
+    return note.get("txTimestamp") or note.get("createdAt") or ""
+
+
+def clarifications(market_id):
+    """A market's rule clarifications, oldest first. Order is by publish time,
+    because a lower id can be published later (market 3071800: 21906 went out
+    71 minutes after 21908)."""
+    notes = get_json(f"{GAMMA}/market-clarifications",
+                     {"market_id": market_id, "limit": 100})
+    return sorted((n for n in notes if n.get("state") not in UNPUBLISHED_NOTE_STATES),
+                  key=lambda n: (clarification_time(n), n["id"]))
+
+
 def clob_book(token_id):
     return get_json(f"{CLOB}/book", {"token_id": token_id})
 
