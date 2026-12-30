@@ -1,7 +1,0 @@
-scan: discovery.py supplied 6 queries
-scan: query 'liquid-multiday' -> 24 candidates
-scan: query 'by-liquidity' -> 298 candidates
-scan: query 'active-today' -> 301 candidates
-scan: query 'econ-tag' -> 171 candidates
-scan: query 'mentions-tag' -> 15 candidates
-scan: query 'commodities-tag' -> 39 candidates
