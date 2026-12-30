@@ -13,6 +13,8 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2026-12-30 (DEEP-2026-12-30): no operator note since the 12-28 announcements, so the three asks stand unchanged (1 UCSB I-20261203-0600-8, 2 LMArena I-20261216-0600-3, 3 YouTube I-20261221-0600-4). No new ask: today's outside sources are methods (TimeSeek arXiv 2604.04220, Bayesian Linguistic Forecaster arXiv 2604.18576). Reserved check near24-mid (I-20261230-0600-3) SHADOW n=391 events=150, dropped.
+
 Status 2026-12-29 (DEEP-2026-12-29): no operator note answers an ask (the two 12-28 notes are announcements), so the three asks stand unchanged (1 UCSB I-20261203-0600-8, 2 LMArena I-20261216-0600-3, 3 YouTube I-20261221-0600-4). No new ask: today's outside sources are methods (AIA Forecaster report, True-VPIN Polymarket study). Held below the queue, not asked: I-20261229-0600-7 (record the mid10-cap05 clip as est_prob on a KEEP of E-2026-12-01-a, keeping the raw belief for bets); if CYCLE.md/core/forecast.py require est_prob to equal the bet belief, it becomes an ask at that grade.
 
 Status 2026-12-28 (DEEP-2026-12-28): no operator note since 12-16, so the three asks stand unchanged (1 UCSB I-20261203-0600-8, 2 LMArena I-20261216-0600-3, 3 YouTube I-20261221-0600-4). No new ask. Held below the queue, not asked: I-20261228-0600-3, a recorded pre-move price (or move24h) field on forecast rows in core/forecast.py (protected) so a reversal-after-spike transform becomes replayable; at most -0.0005 on the moved>=10c cell, insufficient evidence to spend an ask slot. I-20261228-0600-8 (Deribit options-implied crypto distributions) held as well: crypto is a Noise cell and its terms are unread.
