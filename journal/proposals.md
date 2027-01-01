@@ -13,6 +13,8 @@ operator acts. Append, never rewrite history. Format:
 
 ## Decision queue (deep retro maintains; at most 3 open asks, ranked)
 
+Status 2027-01-01 (DEEP-2027-01-01): no operator note since the 12-28 announcements, so asks 1 (UCSB, I-20261203-0600-8), 2 (LMArena, I-20261216-0600-3) and 3 (SEC EDGAR, I-20261231-0600-6) stand unchanged. No new ask. Held below the queue, not asked: I-20270101-0600-5, the Federal Register documents API for executive-order legs (keyless; its docs page sits behind a bot wall, and 0 of 183 politics rows settled in 30 days name an executive order, so under -0.0002). Owner heads-up, no decision needed: the Parcl Dec 31 set resolved against Phil's feed mapping in 9 of 9 metros (bet 3989eabf623a lost; 11 tight rows carry about +0.0016 of the primary's +0.0055). Parcl legs are forecast-only and the next sweep must first read the market's own Parcl resolution page (I-20270101-0600-3).
+
 Status 2026-12-31 (DEEP-2026-12-31): no operator note since the 12-28 announcements, so asks 1 (UCSB, I-20261203-0600-8) and 2 (LMArena, I-20261216-0600-3) stand unchanged. Ask 3 is now I-20261231-0600-6 (SEC EDGAR, below): it serves earnings, a Real edge-board cell, as the January season opens. The YouTube ask (I-20261221-0600-4, social-count, a Noise cell, about -0.0003) moves below the queue as held, its text unchanged further down. Agent decision, no ask: mid10-cap05 ships as the tagged shadow rule `clip05` after E-2026-12-01-a closed INCONCLUSIVE.
 
 3. **I-20261231-0600-6 - approve SEC EDGAR's data.sec.gov APIs for earnings and filing-deadline legs (data set; no key, User-Agent needed).**

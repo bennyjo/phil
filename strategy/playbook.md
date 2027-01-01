@@ -4677,6 +4677,12 @@ re-read at 5 settled pairs.
 
 ## Record-time category tag is immutable — check it before recording (DEEP-2026-09-20)
 
+**Skip-reason spelling (DEEP-2027-01-01, I-20270101-0600-4).** A row barred
+by the category bar is written `category-bar`, the one spelling the
+playbook uses. The variants `category-no-bet` (10 rows) and
+`no-bet-category` (12 rows) in the 30-day score.py tally are the same gate
+under other names. Use `category-bar` so one tally line counts the gate.
+
 **Rule.** The `category` on a forecast (or bet) row is set once, at record
 time, by me — and only core writes the journals, so a wrong tag can never
 be corrected afterward. Before calling the record step, confirm the
@@ -4871,6 +4877,15 @@ bracket legs are **forecast-only**. The zero-crossing exemption
 (DEEP-2026-10-03) does not apply to them. When the book's centre has sat far
 from the feed read for more than a week, read that as evidence about the
 resolver's number, not as a mis-seeded ladder.
+
+**Resolver-series check (DEEP-2027-01-01, I-20270101-0600-3).** Parcl's
+public price feed is a median price per square foot; these markets ask for a
+median home value and settle on a dedicated Parcl resolution page linked from
+each market. The `index x mult` conversion in the notes is Phil's own mapping,
+not the resolver's series, and it failed on 9 of 9 metros on Dec 31. Before
+the next Parcl sweep, open the linked resolution page for one metro, write in
+the note which series and figure it reports and how it compares with
+`index x mult`, and keep the legs forecast-only until one settled set matches.
 
 Method: take the latest print, measure the index move needed to cross each
 bracket edge by the resolution date, and read the empirical frequency of
