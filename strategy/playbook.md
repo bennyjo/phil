@@ -4860,6 +4860,18 @@ Mar 1, Apr 1, Apr 30 2026; two sat within 0.7 idx of an edge and still
 agreed). So the published history is the resolver's value, and late revisions
 are not a live risk on that evidence.
 
+**SUSPENDED (RETRO-20270101-0215): the feed is no longer a validated
+resolver.** The Dec 31 2026 set resolved against the public history in all 9
+metros. NYC 5372594 read 601.46 on Dec 31 ($601K, the >= 510K bracket), but
+the market resolved 445-458K. Chicago read $327.3K and resolved 313-318K. The
+other 7 metros resolved to their lowest bracket. Bet 3989eabf623a lost, and
+the 81 forecast rows scored dBrier +3.44 against the book. Bet policy until a
+later settled Parcl set matches the public feed on every metro again: Parcl
+bracket legs are **forecast-only**. The zero-crossing exemption
+(DEEP-2026-10-03) does not apply to them. When the book's centre has sat far
+from the feed read for more than a week, read that as evidence about the
+resolver's number, not as a mis-seeded ladder.
+
 Method: take the latest print, measure the index move needed to cross each
 bracket edge by the resolution date, and read the empirical frequency of
 that move over 2020-26 horizon-matched changes, both unconditional and

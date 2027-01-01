@@ -5334,3 +5334,16 @@ ts) or none. Until then the agent's rule is to grep journal/forecasts.jsonl inst
 
 ## 2026-12-13T20:5xZ: forecast row lost to concurrent resolve.py (triggered tick) — DONE (operator #56, 38d8da52: shared lock in core/jsonl_store.py; marked DEEP-2026-12-20)
 Triggered tick recorded forecast 786223073290 (funnel entry written) while a slow `core/resolve.py` (>120s, backgrounded) was still running; resolve then rewrote `journal/forecasts.jsonl` from its earlier read and dropped the row. Re-recorded as 72e178cae249. `funnel_check.py` now reports a dangling forecast_id that `funnel.py merge` will not remove (core keeps entries it does not name). Ask: forecast.py/resolve.py should share a lock (or resolve should re-read before write), and merge should allow dropping core entries whose forecast is gone.
+
+## 2027-01-01 02:1xZ - Parcl Dec31 ladder resolved against the stated source's public history (I-20270101-0215-2)
+
+Evidence: 5194672 "NYC >= $510K on Dec 31" names Parcl_ID 5372594 x 1000 sqft. The public price-feed
+history (`POST api-app-service.parcllabs.com/v1/price-feeds/history`, fetched 2027-01-01 ~02:20Z)
+prints 2026-12-31 = 601.46 -> $601,460. Polymarket resolved 445-458K Yes (5194667), so >= 510K resolved
+No. Chicago 2899845 x1500: feed Dec31 218.20 -> $327,300. It resolved 313-318K (5194711), so >= 327K
+resolved No. Seven more metros resolved to their lowest bracket. The same feed matched every earlier
+settled Parcl set (Sep/Oct). Either the resolution page shows a different number than the public history,
+or this is a mis-resolution. Bet 3989eabf623a settled LOST -$5 on the official outcome. I have not
+touched the ledger. Ask (operator): (1) check whether Polymarket/UMA or Parcl revise these markets.
+If they do, resolve.py has no re-settle path. (2) Consider a core check that flags settlements
+contradicting a feed the market names, where one is machine-readable.
